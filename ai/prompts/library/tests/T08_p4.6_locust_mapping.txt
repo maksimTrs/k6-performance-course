@@ -1,0 +1,14 @@
+<source_test tool="Locust">
+@@FILE samples/locustfile.py
+</source_test>
+
+Do not write k6 code yet. Produce a mapping report:
+1. Every element in the source (thread group / scenario / user class; sampler or request; extractor; assertion;
+   timer or wait_time; CSV / feeder; config) | line or XML path | its k6 equivalent (scenario, http call with a name
+   tag, response parsing, check, sleep, SharedArray, options) | notes.
+2. Count of requests in the source vs requests you plan in k6. They must match or each difference is explained.
+3. LOAD MODEL per group: is the source closed (a fixed number of threads or users) or open (an injection or arrival
+   rate)? Which k6 executor keeps the SAME meaning, and what would change if we switched model.
+4. Anything you cannot map.
+Stop and wait for my approval of the report. After I approve, write the script for k6 v2.4.0 and run it with
+1 VU and 1 iteration.

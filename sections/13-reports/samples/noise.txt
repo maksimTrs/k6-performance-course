@@ -1,0 +1,9 @@
+metric: http_req_duration{name:checkout}  statistic: p(95)
+
+baseline   runs=5  values=[102.1, 101.3, 101.3, 101.3, 101.2]
+           mean=101.46  min=101.19  max=102.13  sd=0.38  CV=0.4%
+candidate  runs=5  values=[106.3, 106.3, 106.8, 108.4, 106.9]
+           mean=106.94  min=106.32  max=108.43  sd=0.87  CV=0.8%
+
+change of the mean: +5.4%   noise level (largest CV): 0.8%   p-value: 0.008
+VERDICT: the difference is REAL (slower by 5.4%).

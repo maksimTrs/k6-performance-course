@@ -1,0 +1,13 @@
+{
+  "testid": "s24-candidate-192234",
+  "run_name": "candidate",
+  "started_at": "2026-11-18T19:22:34Z",
+  "ended_at": "2026-11-18T19:23:02Z",
+  "k6_exit_code": 99,
+  "k6_version": "v2.4.0",
+  "script": "ai/analysis/k6/shop_browse_buy.js",
+  "git_sha": "unversioned",
+  "target": "http://localhost:8081",
+  "faults": {"n_plus_one":false,"missing_index":false,"small_pool":false,"thread_starve":false,"memory_leak":false,"slow_supplier":true,"cache_stampede":false,"lock_contention":false,"rate_limit":false},
+  "load_generator": {"host": "ip-172-31-35-160", "cpus": 16, "memory_gb": 61}
+}

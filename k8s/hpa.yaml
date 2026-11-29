@@ -1,0 +1,19 @@
+# Autoscaler for SlowShop:  kubectl apply -f k8s/hpa.yaml
+# Target: average CPU of the pods at 60 % of their REQUEST (500m), 1 to 4 pods.
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: slowshop
+spec:
+  scaleTargetRef: { apiVersion: apps/v1, kind: Deployment, name: slowshop }
+  minReplicas: 1
+  maxReplicas: 4
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target: { type: Utilization, averageUtilization: 60 }
+  behavior:
+    # scale up at once, scale down slowly (the default waits 5 minutes; 60 s keeps the demo short)
+    scaleUp: { stabilizationWindowSeconds: 0 }
+    scaleDown: { stabilizationWindowSeconds: 60 }

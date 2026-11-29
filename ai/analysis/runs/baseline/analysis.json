@@ -1,0 +1,74 @@
+{
+  "verdict": "pass",
+  "summary": "All nine thresholds passed. Every endpoint is well inside its budget and no request failed. Three endpoints have too few samples to say more than that.",
+  "findings": [
+    {
+      "id": "B1",
+      "severity": "info",
+      "title": "All latency budgets met",
+      "claim": "The global p95 is 40.03 ms against a budget of 500 ms. The slowest endpoint, recommendations, has a p95 of 55.72 ms.",
+      "evidence": [
+        {
+          "ref": "metrics/http_req_duration/p(95)",
+          "value": 40.03
+        },
+        {
+          "ref": "thresholds/http_req_duration/p(95)<500",
+          "value": "passed"
+        },
+        {
+          "ref": "metrics/http_req_duration{name:GET /api/products/{id}/recommendations}/p(95)",
+          "value": 55.72
+        }
+      ],
+      "confidence": "high",
+      "next_step": "None."
+    },
+    {
+      "id": "B2",
+      "severity": "info",
+      "title": "No errors",
+      "claim": "The failed-request rate is 0 and all 548 checks passed.",
+      "evidence": [
+        {
+          "ref": "metrics/http_req_failed/rate",
+          "value": 0
+        },
+        {
+          "ref": "metrics/checks/passes",
+          "value": 548
+        }
+      ],
+      "confidence": "high",
+      "next_step": "None."
+    },
+    {
+      "id": "B3",
+      "severity": "warning",
+      "title": "Login and checkout rest on few samples",
+      "claim": "Login was called 10 times and checkout 47 times, so their percentiles are rough.",
+      "evidence": [
+        {
+          "ref": "metrics/http_req_duration{name:POST /api/auth/login}/count",
+          "value": 10
+        },
+        {
+          "ref": "metrics/http_req_duration{name:POST /api/orders}/count",
+          "value": 47
+        }
+      ],
+      "confidence": "high",
+      "next_step": "Use a longer run before setting budgets for these two."
+    }
+  ],
+  "cannot_tell": [
+    "Capacity. This was 10 virtual users for under half a minute; it says the system works at that level, not where it stops."
+  ],
+  "rejected": 0,
+  "problems": [],
+  "provider": {
+    "provider": "fake",
+    "source": "analysis_baseline.json",
+    "note": "HAND-WRITTEN for the course, not produced by a model. It is what a good reply looks like for ai/analysis/runs/baseline (values copied from that pack). AI_PROVIDER=fake replays it so the lesson runs offline. No model was called on the build box: it has no API key."
+  }
+}

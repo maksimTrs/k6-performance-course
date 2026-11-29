@@ -1,0 +1,416 @@
+{
+ "run": {
+  "testid": "s24-candidate-192234",
+  "name": "candidate",
+  "script": "ai/analysis/k6/shop_browse_buy.js",
+  "started_at": "2026-11-18T19:22:34Z",
+  "ended_at": "2026-11-18T19:23:02Z",
+  "duration_s": 28.0,
+  "k6_version": "v2.4.0",
+  "k6_exit_code": 99,
+  "git_sha": "unversioned"
+ },
+ "environment": {
+  "target": "http://localhost:8081",
+  "faults": {
+   "n_plus_one": false,
+   "missing_index": false,
+   "small_pool": false,
+   "thread_starve": false,
+   "memory_leak": false,
+   "slow_supplier": true,
+   "cache_stampede": false,
+   "lock_contention": false,
+   "rate_limit": false
+  },
+  "load_generator": {
+   "host": "ip-172-31-35-160",
+   "cpus": 16,
+   "memory_gb": 61
+  }
+ },
+ "baseline_run": {
+  "testid": "s24-baseline-192208",
+  "name": "baseline",
+  "script": "ai/analysis/k6/shop_browse_buy.js",
+  "started_at": "2026-11-18T19:22:08Z",
+  "ended_at": "2026-11-18T19:22:34Z",
+  "duration_s": 26.0,
+  "k6_version": "v2.4.0",
+  "k6_exit_code": 0,
+  "git_sha": "unversioned"
+ },
+ "metrics": {
+  "checks": {
+   "type": "rate",
+   "unit": "default",
+   "passes": 232,
+   "fails": 0,
+   "rate": 1
+  },
+  "data_received": {
+   "type": "counter",
+   "unit": "data",
+   "count": 239491,
+   "rate": 8539.1885
+  },
+  "http_req_duration{name:GET /api/products/{id}}": {
+   "type": "trend",
+   "unit": "ms",
+   "min": 0.67,
+   "med": 1.08,
+   "p(90)": 1.57,
+   "p(95)": 1.72,
+   "p(99)": 2.21,
+   "max": 2.24,
+   "count": 60,
+   "avg": 1.16
+  },
+  "http_req_failed": {
+   "type": "rate",
+   "unit": "default",
+   "rate": 0,
+   "passes": 0,
+   "fails": 232
+  },
+  "http_req_duration{expected_response:true}": {
+   "type": "trend",
+   "unit": "ms",
+   "med": 2.33,
+   "p(90)": 2635.13,
+   "p(95)": 2832.98,
+   "p(99)": 2969.1,
+   "max": 3001.67,
+   "count": 232,
+   "avg": 651.12,
+   "min": 0.67
+  },
+  "http_req_duration{name:GET /api/products}": {
+   "type": "trend",
+   "unit": "ms",
+   "max": 3.78,
+   "count": 60,
+   "avg": 2.36,
+   "min": 1.57,
+   "med": 2.29,
+   "p(90)": 2.95,
+   "p(95)": 3.29,
+   "p(99)": 3.56
+  },
+  "http_req_waiting": {
+   "type": "trend",
+   "unit": "ms",
+   "count": 232,
+   "avg": 651.06,
+   "min": 0.61,
+   "med": 2.27,
+   "p(90)": 2635.08,
+   "p(95)": 2832.93,
+   "p(99)": 2969.04,
+   "max": 3001.61
+  },
+  "http_req_duration": {
+   "type": "trend",
+   "unit": "ms",
+   "p(90)": 2635.13,
+   "p(95)": 2832.98,
+   "p(99)": 2969.1,
+   "max": 3001.67,
+   "count": 232,
+   "avg": 651.12,
+   "min": 0.67,
+   "med": 2.33
+  },
+  "vus_max": {
+   "type": "gauge",
+   "unit": "default",
+   "value": 10,
+   "min": 10,
+   "max": 10
+  },
+  "iterations": {
+   "type": "counter",
+   "unit": "default",
+   "rate": 2.1393,
+   "count": 60
+  },
+  "http_reqs": {
+   "type": "counter",
+   "unit": "default",
+   "rate": 8.2721,
+   "count": 232
+  },
+  "http_req_duration{name:POST /api/cart/items}": {
+   "type": "trend",
+   "unit": "ms",
+   "avg": 2.18,
+   "min": 1.29,
+   "med": 1.93,
+   "p(90)": 3.21,
+   "p(95)": 3.5,
+   "p(99)": 3.87,
+   "max": 3.97,
+   "count": 21
+  },
+  "http_req_duration{name:GET /api/products/{id}/recommendations}": {
+   "type": "trend",
+   "unit": "ms",
+   "med": 2451.35,
+   "p(90)": 2950.19,
+   "p(95)": 2961.12,
+   "p(99)": 2995.62,
+   "max": 3001.67,
+   "count": 60,
+   "avg": 2510.43,
+   "min": 2022.69
+  },
+  "http_req_duration{name:POST /api/auth/login}": {
+   "type": "trend",
+   "unit": "ms",
+   "min": 5.2,
+   "med": 5.64,
+   "p(90)": 6.12,
+   "p(95)": 6.2,
+   "p(99)": 6.26,
+   "max": 6.27,
+   "count": 10,
+   "avg": 5.74
+  },
+  "iteration_duration": {
+   "type": "trend",
+   "unit": "ms",
+   "avg": 3980.13,
+   "min": 3245.25,
+   "med": 3964.19,
+   "p(90)": 4400.09,
+   "p(95)": 4589.77,
+   "p(99)": 4635.21,
+   "max": 4677.73,
+   "count": 60
+  },
+  "http_req_duration{name:POST /api/orders}": {
+   "type": "trend",
+   "unit": "ms",
+   "p(90)": 3.81,
+   "p(95)": 5.37,
+   "p(99)": 53.94,
+   "max": 66.09,
+   "count": 21,
+   "avg": 5.69,
+   "min": 1.84,
+   "med": 2.49
+  }
+ },
+ "thresholds": [
+  {
+   "metric": "http_req_duration",
+   "expression": "p(95)<500",
+   "ok": false
+  },
+  {
+   "metric": "http_req_duration{name:GET /api/products/{id}/recommendations}",
+   "expression": "p(95)<500",
+   "ok": false
+  },
+  {
+   "metric": "checks",
+   "expression": "rate>0.99",
+   "ok": true
+  },
+  {
+   "metric": "http_req_duration{name:GET /api/products/{id}}",
+   "expression": "p(95)<300",
+   "ok": true
+  },
+  {
+   "metric": "http_req_duration{name:GET /api/products}",
+   "expression": "p(95)<300",
+   "ok": true
+  },
+  {
+   "metric": "http_req_duration{name:POST /api/auth/login}",
+   "expression": "p(95)<500",
+   "ok": true
+  },
+  {
+   "metric": "http_req_duration{name:POST /api/cart/items}",
+   "expression": "p(95)<300",
+   "ok": true
+  },
+  {
+   "metric": "http_req_duration{name:POST /api/orders}",
+   "expression": "p(95)<500",
+   "ok": true
+  },
+  {
+   "metric": "http_req_failed",
+   "expression": "rate<0.01",
+   "ok": true
+  }
+ ],
+ "checks": [
+  {
+   "name": "POST /api/auth/login ok",
+   "passes": 10,
+   "fails": 0
+  },
+  {
+   "name": "GET /api/products ok",
+   "passes": 60,
+   "fails": 0
+  },
+  {
+   "name": "GET /api/products/{id} ok",
+   "passes": 60,
+   "fails": 0
+  },
+  {
+   "name": "GET /api/products/{id}/recommendations ok",
+   "passes": 60,
+   "fails": 0
+  },
+  {
+   "name": "POST /api/cart/items ok",
+   "passes": 21,
+   "fails": 0
+  },
+  {
+   "name": "POST /api/orders ok",
+   "passes": 21,
+   "fails": 0
+  }
+ ],
+ "comparison": [
+  {
+   "metric": "http_req_duration",
+   "stat": "med",
+   "baseline": 2.91,
+   "candidate": 2.33,
+   "change_pct": -19.9,
+   "verdict": "same"
+  },
+  {
+   "metric": "http_req_duration",
+   "stat": "p(95)",
+   "baseline": 40.03,
+   "candidate": 2832.98,
+   "change_pct": 6977.1,
+   "verdict": "regression"
+  },
+  {
+   "metric": "http_req_duration{name:GET /api/products/{id}/recommendations}",
+   "stat": "med",
+   "baseline": 13.68,
+   "candidate": 2451.35,
+   "change_pct": 17819.2,
+   "verdict": "regression"
+  },
+  {
+   "metric": "http_req_duration{name:GET /api/products/{id}/recommendations}",
+   "stat": "p(95)",
+   "baseline": 55.72,
+   "candidate": 2961.12,
+   "change_pct": 5214.3,
+   "verdict": "regression"
+  },
+  {
+   "metric": "http_req_duration{name:GET /api/products/{id}}",
+   "stat": "med",
+   "baseline": 1.17,
+   "candidate": 1.08,
+   "change_pct": -7.7,
+   "verdict": "same"
+  },
+  {
+   "metric": "http_req_duration{name:GET /api/products/{id}}",
+   "stat": "p(95)",
+   "baseline": 1.96,
+   "candidate": 1.72,
+   "change_pct": -12.2,
+   "verdict": "same"
+  },
+  {
+   "metric": "http_req_duration{name:GET /api/products}",
+   "stat": "med",
+   "baseline": 2.8,
+   "candidate": 2.29,
+   "change_pct": -18.2,
+   "verdict": "same"
+  },
+  {
+   "metric": "http_req_duration{name:GET /api/products}",
+   "stat": "p(95)",
+   "baseline": 4.28,
+   "candidate": 3.29,
+   "change_pct": -23.1,
+   "verdict": "same"
+  },
+  {
+   "metric": "http_req_duration{name:POST /api/auth/login}",
+   "stat": "med",
+   "baseline": 6.38,
+   "candidate": 5.64,
+   "change_pct": -11.6,
+   "verdict": "too_few_samples"
+  },
+  {
+   "metric": "http_req_duration{name:POST /api/auth/login}",
+   "stat": "p(95)",
+   "baseline": 7.83,
+   "candidate": 6.2,
+   "change_pct": -20.8,
+   "verdict": "too_few_samples"
+  },
+  {
+   "metric": "http_req_duration{name:POST /api/cart/items}",
+   "stat": "med",
+   "baseline": 2.15,
+   "candidate": 1.93,
+   "change_pct": -10.2,
+   "verdict": "too_few_samples"
+  },
+  {
+   "metric": "http_req_duration{name:POST /api/cart/items}",
+   "stat": "p(95)",
+   "baseline": 3.75,
+   "candidate": 3.5,
+   "change_pct": -6.7,
+   "verdict": "too_few_samples"
+  },
+  {
+   "metric": "http_req_duration{name:POST /api/orders}",
+   "stat": "med",
+   "baseline": 3.61,
+   "candidate": 2.49,
+   "change_pct": -31.0,
+   "verdict": "too_few_samples"
+  },
+  {
+   "metric": "http_req_duration{name:POST /api/orders}",
+   "stat": "p(95)",
+   "baseline": 5.75,
+   "candidate": 5.37,
+   "change_pct": -6.6,
+   "verdict": "too_few_samples"
+  },
+  {
+   "metric": "http_req_failed",
+   "stat": "rate",
+   "baseline": 0,
+   "candidate": 0,
+   "change_pct": 0.0,
+   "verdict": "same"
+  },
+  {
+   "metric": "http_reqs",
+   "stat": "rate",
+   "baseline": 21.0851,
+   "candidate": 8.2721,
+   "change_pct": -60.8,
+   "verdict": "regression"
+  }
+ ],
+ "not_comparable": [
+  "fault slow_supplier: baseline False, candidate True"
+ ]
+}

@@ -1,0 +1,37 @@
+# First workflow: setup-k6-action and run-k6-action
+#
+# The smallest useful k6 workflow: install k6 on the runner and prove that every
+# test script in the repo still loads. No app is started yet, that comes with the smoke-test workflow.
+#
+# Lives in the repo as .github/workflows/k6-01-first-workflow.yml
+# Local check:  act workflow_dispatch -W .github/workflows/k6-01-first-workflow.yml
+
+# ---
+# A name for the Actions tab, and the events that start the workflow.
+# workflow_dispatch adds a "Run workflow" button, so you can try it by hand.
+# The `paths` filter keeps the workflow quiet when a commit touches no test script.
+
+
+# ---
+# Least privilege. The token of this workflow may read the code and nothing else.
+# Without this block the token gets the repository default, which is often read AND write.
+
+
+# ---
+# One job on a fresh Ubuntu machine. timeout-minutes is a safety net:
+# the default is six hours, and a hung test would burn all of it.
+
+      # ---
+      # Step 1: get the code. A runner starts empty; without checkout there are no scripts.
+
+
+      # ---
+      # Step 2: install k6 with Grafana's setup action.
+      # Pin the version. "Latest" changes under you, and then last week's numbers
+      # and this week's numbers come from two different tools.
+
+
+      # ---
+      # Step 3: Grafana's run action. `path` takes a glob, so new scripts are picked up
+      # without touching the workflow. only-verify-scripts loads every script
+      # (imports, options, syntax) but sends no traffic: a fast gate for broken scripts.

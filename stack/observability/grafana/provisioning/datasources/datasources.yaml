@@ -1,0 +1,106 @@
+# The four signals and the links between them.
+#
+#   metric  --exemplar-->  trace            (Prometheus -> Tempo)
+#   log     --trace_id-->  trace            (Loki -> Tempo)
+#   trace   --> logs of that trace          (Tempo -> Loki)
+#   trace   --> metrics of that service     (Tempo -> Prometheus)
+#   trace   --> profile of that span        (Tempo -> Pyroscope)
+apiVersion: 1
+
+datasources:
+  - name: Prometheus
+    type: prometheus
+    uid: prometheus
+    access: proxy
+    url: http://prometheus:9090
+    isDefault: true
+    editable: true
+    jsonData:
+      httpMethod: POST
+      timeInterval: 10s
+      prometheusType: Prometheus
+      # A dot on a graph (an exemplar) carries a trace id; open it in Tempo.
+      # k6 run metrics do not have exemplars; the server's metrics do.
+      exemplarTraceIdDestinations:
+        - name: trace_id
+          datasourceUid: tempo
+        - name: traceID
+          datasourceUid: tempo
+
+  - name: Loki
+    type: loki
+    uid: loki
+    access: proxy
+    url: http://loki:3100
+    editable: true
+    jsonData:
+      maxLines: 2000
+      derivedFields:
+        # OTLP logs: trace_id is structured metadata (a label on the line).
+        - name: Trace
+          matcherType: label
+          matcherRegex: trace_id
+          datasourceUid: tempo
+          url: "$${__value.raw}"
+          urlDisplayLabel: Open trace in Tempo
+        # Plain text / JSON container logs that print trace_id=... or "trace_id":"..."
+        - name: Trace (from text)
+          matcherRegex: '(?:trace_id|traceID|traceid)["=: ]+"?([0-9a-f]{32})'
+          datasourceUid: tempo
+          url: "$${__value.raw}"
+          urlDisplayLabel: Open trace in Tempo
+
+  - name: Tempo
+    type: tempo
+    uid: tempo
+    access: proxy
+    url: http://tempo:3200
+    editable: true
+    jsonData:
+      httpMethod: GET
+      serviceMap:
+        datasourceUid: prometheus
+      nodeGraph:
+        enabled: true
+      search:
+        hide: false
+      # Span -> the log lines written while that trace was running.
+      tracesToLogsV2:
+        datasourceUid: loki
+        spanStartTimeShift: "-5m"
+        spanEndTimeShift: "5m"
+        filterByTraceID: false
+        filterBySpanID: false
+        customQuery: true
+        query: '{service_name="$${__span.tags["service.name"]}"} | trace_id="$${__span.traceId}"'
+      # Span -> request rate / duration of that service around that time.
+      tracesToMetrics:
+        datasourceUid: prometheus
+        spanStartTimeShift: "-5m"
+        spanEndTimeShift: "5m"
+        tags:
+          - key: service.name
+            value: service
+        queries:
+          - name: Request rate (spans)
+            query: 'sum by (span_name) (rate(traces_spanmetrics_calls_total{$$__tags}[1m]))'
+          - name: p95 duration (spans)
+            query: 'histogram_quantile(0.95, sum by (le, span_name) (rate(traces_spanmetrics_latency_bucket{$$__tags}[1m])))'
+      # Span -> flame graph of the CPU that span burned (needs the Pyroscope
+      # OTel extension in the app so profiles carry span ids).
+      tracesToProfiles:
+        datasourceUid: pyroscope
+        profileTypeId: "process_cpu:cpu:nanoseconds:cpu:nanoseconds"
+        customQuery: false
+        tags:
+          - key: service.name
+            value: service_name
+
+  - name: Pyroscope
+    type: grafana-pyroscope-datasource
+    uid: pyroscope
+    access: proxy
+    url: http://pyroscope:4040
+    editable: true
+    jsonData:
+      minStep: 15s

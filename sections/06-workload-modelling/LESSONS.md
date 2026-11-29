@@ -1,0 +1,22 @@
+# Section 6: Workload modelling
+
+Targets: the local delay server in `support/delay_server.js` (port 18030) for lessons 6.1, 6.2 and 6.5, and
+QuickPizza (`BASE_URL`, default `http://localhost:3333`) for the rest. All commands run from `final/`
+unless a path says otherwise. Start the delay server first: `node support/delay_server.js`.
+
+| Ref | Title | Class | File | Run command | What the viewer sees |
+|---|---|---|---|---|---|
+| 6.1 | Closed vs open models: why VUs hide slow servers | code | `final/01_closed_vs_open.js` | `k6 run -e MODEL=closed -e SERVICE_MS=100 01_closed_vs_open.js`, then `SERVICE_MS=250`, then both again with `MODEL=open` | Healthy server: both models send 30 req/s at 100 ms. Slow server (capacity 16 req/s): the closed run quietly drops to 16 req/s and reports p(95) about 0.5 s with a line of 6. The open run reports p(95) about 6 s, a line of 96 and 185 dropped iterations. |
+| 6.2 | Coordinated omission, shown with a real run | code | `final/02_coordinated_omission.js` | `k6 run -e MODEL=closed 02_coordinated_omission.js` then `-e MODEL=open` | The server freezes for 6 s. Closed: only 1780 of 2400 planned requests are sent, 10 are slow, p(99) is 21 ms. Open: all 2400 are sent, 600 are held, about 500 take over a second, p(95) is about 4.8 s. Same server, same freeze. |
+| 6.3 | Scenarios and the seven executors (v2: six) | code | `final/03_six_executors.js` | `k6 run 03_six_executors.js` | Six scenarios run one after another, a log line as each starts, and one iteration count per scenario in the summary. Also shown: `externally-controlled` is rejected by k6 v2 ("unknown executor type"). |
+| 6.4 | constant-arrival-rate and ramping-arrival-rate | code | `final/04_arrival_rate.js` | `k6 run 04_arrival_rate.js` | 101 iterations in the steady part and about 324 in the ramp, matching the sum worked out in the comments (100 and 325). Thresholds on the iteration count per scenario pass. |
+| 6.5 | preAllocatedVUs, maxVUs and dropped iterations | code | `final/05_preallocated_dropped.js` | `k6 run -e PRE=5 -e MAX=5 ...`, `-e PRE=5 -e MAX=30 ...`, `-e PRE=25 -e MAX=25 ...` | 5 VUs: "Insufficient VUs" warning, 456 dropped iterations, 9.5 instead of 40 iterations per second, exit code 99, and the response time still looks perfect. maxVUs 30: k6 adds VUs mid-test and still drops a few. 25 pre-allocated: zero dropped, exit code 0. |
+| 6.6 | Several scenarios in one test: browse, buy, admin, at real ratios | code | `final/06_scenario_mix.js` | `k6 run 06_scenario_mix.js` | Three scenarios from one total rate. Iterations per scenario come out near 80 / 15 / 5 percent (161 / 31 / 11), each with its own latency threshold. |
+| 6.7 | From production numbers to a load profile | code | `final/07_log_to_profile.py` (second file `final/07_run_profile.js`, helper `support/make_access_log.py`) | `python3 support/make_access_log.py` then `python3 final/07_log_to_profile.py data/access.log --scale 100` then `k6 run 07_run_profile.js` (from `final/`) | The analysis prints average rate, peak hour, busiest minute, peak-to-average 2.65, sessions per second, scenario mix, endpoint mix and think time percentiles, and writes `data/profile.json`. k6 then replays the day shape from that file. |
+| 6.8 | Little's law: checking your numbers on paper | code | `final/08_littles_law.js` | `k6 run 08_littles_law.js` and `k6 run -e VUS=20 -e THINK=1.8 08_littles_law.js` | A small table at the end: measured X and R put into N = X x (R + Z) give back 9.99 users for 10 VUs, and the VUs needed for 50 iterations per second. |
+| 6.9 | Pacing and think time from real sessions | code | `final/09_pacing_think_time.js` | `k6 run 09_pacing_think_time.js` | Think time drawn from the percentile table (spread from a few ms to 1.5 s at 20x speed) while the cycle time stays at exactly 2 s and the rate at 5 iterations per second. |
+| 6.x | Worksheet: the workload model for SlowShop | worksheet | `assignments/worksheet.md`, `assignments/worksheet_solution.md`, `assignments/slowshop_workload.js` | `k6 run -e LOAD=0.1 -e SPEED=10 -e PEAK=20s -e RAMP=5s slowshop_workload.js` (from `assignments/`) | The filled-in worksheet and the four-scenario script built from it, run small against SlowShop. |
+| 6.q | Quiz | quiz | `assignments/quiz.md` | none | Eight questions with answers. |
+
+Support files (not lessons): `support/delay_server.js`, `support/make_access_log.py`, `data/profile.json`
+(checked in, so 6.9 and `07_run_profile.js` work before 6.7 is run). `data/access.log` is generated and ignored by git.

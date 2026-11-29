@@ -1,0 +1,192 @@
+{
+  "smoke": {
+    "scenario": {
+      "executor": "constant-vus",
+      "vus": 3,
+      "duration": "10s"
+    },
+    "thresholds": {
+      "http_req_failed": [
+        "rate<0.01"
+      ],
+      "http_req_duration": [
+        "p(95)<500"
+      ],
+      "checks": [
+        "rate>0.99"
+      ]
+    }
+  },
+  "load": {
+    "scenario": {
+      "executor": "ramping-vus",
+      "stages": [
+        {
+          "duration": "3s",
+          "target": 20
+        },
+        {
+          "duration": "3s",
+          "target": 20
+        },
+        {
+          "duration": "3s",
+          "target": 0
+        }
+      ]
+    },
+    "thresholds": {
+      "http_req_failed": [
+        "rate<0.01"
+      ],
+      "http_req_duration": [
+        "p(95)<500"
+      ],
+      "checks": [
+        "rate>0.99"
+      ]
+    }
+  },
+  "stress": {
+    "scenario": {
+      "executor": "ramping-vus",
+      "stages": [
+        {
+          "duration": "3s",
+          "target": 20
+        },
+        {
+          "duration": "3s",
+          "target": 20
+        },
+        {
+          "duration": "3s",
+          "target": 20
+        },
+        {
+          "duration": "3s",
+          "target": 20
+        },
+        {
+          "duration": "3s",
+          "target": 20
+        },
+        {
+          "duration": "3s",
+          "target": 20
+        },
+        {
+          "duration": "3s",
+          "target": 0
+        }
+      ]
+    },
+    "thresholds": {
+      "http_req_failed": [
+        "rate<0.05"
+      ],
+      "http_req_duration": [
+        "p(95)<2000"
+      ]
+    }
+  },
+  "spike": {
+    "scenario": {
+      "executor": "ramping-vus",
+      "stages": [
+        {
+          "duration": "3s",
+          "target": 5
+        },
+        {
+          "duration": "3s",
+          "target": 5
+        },
+        {
+          "duration": "3s",
+          "target": 20
+        },
+        {
+          "duration": "3s",
+          "target": 20
+        },
+        {
+          "duration": "3s",
+          "target": 5
+        },
+        {
+          "duration": "3s",
+          "target": 5
+        },
+        {
+          "duration": "3s",
+          "target": 0
+        }
+      ]
+    },
+    "thresholds": {
+      "http_req_failed": [
+        "rate<0.10"
+      ]
+    }
+  },
+  "breakpoint": {
+    "scenario": {
+      "executor": "ramping-arrival-rate",
+      "startRate": 10,
+      "timeUnit": "1s",
+      "preAllocatedVUs": 20,
+      "maxVUs": 20,
+      "stages": [
+        {
+          "duration": "15s",
+          "target": 40
+        }
+      ]
+    },
+    "thinkTime": false,
+    "thresholds": {
+      "http_req_failed": [
+        {
+          "threshold": "rate<0.01",
+          "abortOnFail": true,
+          "delayAbortEval": "10s"
+        }
+      ],
+      "http_req_duration": [
+        {
+          "threshold": "p(95)<1000",
+          "abortOnFail": true,
+          "delayAbortEval": "10s"
+        }
+      ]
+    }
+  },
+  "soak": {
+    "scenario": {
+      "executor": "ramping-vus",
+      "stages": [
+        {
+          "duration": "3s",
+          "target": 10
+        },
+        {
+          "duration": "3s",
+          "target": 10
+        },
+        {
+          "duration": "3s",
+          "target": 0
+        }
+      ]
+    },
+    "thresholds": {
+      "http_req_failed": [
+        "rate<0.01"
+      ],
+      "http_req_duration": [
+        "p(95)<500"
+      ]
+    }
+  }
+}

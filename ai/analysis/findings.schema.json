@@ -1,0 +1,38 @@
+{
+  "type": "object",
+  "properties": {
+    "verdict": { "type": "string", "enum": ["pass", "fail", "inconclusive"] },
+    "summary": { "type": "string", "description": "Two or three plain sentences, no numbers that are not in a finding." },
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string" },
+          "severity": { "type": "string", "enum": ["info", "warning", "critical"] },
+          "title": { "type": "string" },
+          "claim": { "type": "string", "description": "One or two sentences. Every number in it must be one of the cited values." },
+          "evidence": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "ref": { "type": "string", "description": "Path into the pack, e.g. metrics/http_req_duration/p(95)" },
+                "value": { "type": ["number", "string", "boolean"] }
+              },
+              "required": ["ref", "value"],
+              "additionalProperties": false
+            }
+          },
+          "confidence": { "type": "string", "enum": ["low", "medium", "high"] },
+          "next_step": { "type": "string" }
+        },
+        "required": ["id", "severity", "title", "claim", "evidence", "confidence", "next_step"],
+        "additionalProperties": false
+      }
+    },
+    "cannot_tell": { "type": "array", "items": { "type": "string" }, "description": "Questions the pack cannot answer, such as root cause." }
+  },
+  "required": ["verdict", "summary", "findings", "cannot_tell"],
+  "additionalProperties": false
+}

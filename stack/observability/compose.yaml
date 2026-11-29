@@ -1,0 +1,198 @@
+# The course observability stack. One file, one command:
+#
+#   docker compose -p obs up -d        (run it from stack/observability)
+#   docker compose -p obs ps
+#   docker compose -p obs down         (add -v to also delete the stored data)
+#
+# What listens where on the host:
+#   3000  Grafana        (no login, you are admin)
+#   9090  Prometheus     (metrics; accepts OTLP and remote write)
+#   3100  Loki           (logs)
+#   3200  Tempo          (traces)
+#   4040  Pyroscope      (profiles)
+#   4317  OTLP gRPC  \   Alloy: the ONE door every app and k6 sends telemetry to
+#   4318  OTLP HTTP  /
+#   12345 Alloy's own debug UI
+#   9100  node-exporter (host network, so it sees the real network cards)
+#
+# Versions are pinned on purpose. "latest" changes under you and a course
+# recording must give the same screens next month.
+name: obs
+
+x-host: &host
+  extra_hosts:
+    - "host.docker.internal:host-gateway"
+
+services:
+  alloy:
+    image: grafana/alloy:v1.22.0
+    <<: *host
+    command:
+      - run
+      - /etc/alloy/config.alloy
+      - --server.http.listen-addr=0.0.0.0:12345
+      - --storage.path=/var/lib/alloy/data
+    volumes:
+      - ./alloy/config.alloy:/etc/alloy/config.alloy:ro
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - alloy-data:/var/lib/alloy/data
+    ports:
+      - "4317:4317"
+      - "4318:4318"
+      - "12345:12345"
+    depends_on: [prometheus, loki, tempo]
+    restart: unless-stopped
+
+  prometheus:
+    image: prom/prometheus:v3.16.0
+    <<: *host
+    command:
+      - --config.file=/etc/prometheus/prometheus.yaml
+      - --storage.tsdb.path=/prometheus
+      - --storage.tsdb.retention.time=15d
+      # k6 and the apps PUSH metrics here through Alloy (OTLP).
+      - --web.enable-otlp-receiver
+      # Tempo pushes span metrics here; the deprecated k6 output also uses it.
+      - --web.enable-remote-write-receiver
+      # Keep trace ids next to histogram samples so a graph can link to a trace.
+      - --enable-feature=exemplar-storage
+      # A counter that appears for the first time gets a 0 written at its start
+      # time, so rate() also sees the first seconds of a k6 run.
+      - --enable-feature=created-timestamp-zero-ingestion
+      - --web.enable-lifecycle
+    volumes:
+      - ./prometheus/prometheus.yaml:/etc/prometheus/prometheus.yaml:ro
+      - ./prometheus/targets:/etc/prometheus/targets:ro
+      - prometheus-data:/prometheus
+    ports:
+      - "9090:9090"
+    restart: unless-stopped
+
+  loki:
+    image: grafana/loki:3.7.10
+    command: ["-config.file=/etc/loki/loki.yaml"]
+    volumes:
+      - ./loki/loki.yaml:/etc/loki/loki.yaml:ro
+      - loki-data:/loki
+    ports:
+      - "3100:3100"
+    restart: unless-stopped
+
+  tempo:
+    image: grafana/tempo:3.1.1
+    command: ["-config.file=/etc/tempo/tempo.yaml"]
+    volumes:
+      - ./tempo/tempo.yaml:/etc/tempo/tempo.yaml:ro
+      - tempo-data:/var/tempo
+    ports:
+      - "3200:3200"
+    depends_on: [prometheus]
+    restart: unless-stopped
+
+  pyroscope:
+    image: grafana/pyroscope:2.4.3
+    command: ["-config.file=/etc/pyroscope/pyroscope.yaml"]
+    volumes:
+      - ./pyroscope/pyroscope.yaml:/etc/pyroscope/pyroscope.yaml:ro
+      - pyroscope-data:/data
+    ports:
+      - "4040:4040"
+    restart: unless-stopped
+
+  grafana:
+    image: grafana/grafana:13.3.1
+    environment:
+      # Local teaching box only: nobody logs in and everybody is admin.
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Admin
+      GF_AUTH_DISABLE_LOGIN_FORM: "true"
+      GF_AUTH_BASIC_ENABLED: "false"
+      GF_USERS_DEFAULT_THEME: dark
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
+      GF_ANALYTICS_CHECK_FOR_PLUGIN_UPDATES: "false"
+      GF_NEWS_NEWS_FEED_ENABLED: "false"
+      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /var/lib/grafana/dashboards/k6-test-run.json
+    volumes:
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./grafana/dashboards:/var/lib/grafana/dashboards:ro
+      - grafana-data:/var/lib/grafana
+    ports:
+      - "3000:3000"
+    depends_on: [prometheus, loki, tempo, pyroscope]
+    restart: unless-stopped
+
+  # ---- exporters: they turn "a thing" into Prometheus metrics ----
+
+  # The machine itself: CPU, memory, disk, network. Host network so it sees
+  # the real network cards, not the container's.
+  node-exporter:
+    image: prom/node-exporter:v1.12.1
+    network_mode: host
+    pid: host
+    command:
+      - --path.rootfs=/host
+      - --web.listen-address=:9100
+    volumes:
+      - /:/host:ro,rslave
+    restart: unless-stopped
+
+  # Every container: CPU, memory, network per container.
+  cadvisor:
+    image: ghcr.io/google/cadvisor:0.61.0
+    privileged: true
+    devices:
+      - /dev/kmsg
+    command:
+      - --docker_only=true
+      - --housekeeping_interval=10s
+      - --store_container_labels=false
+      - --whitelisted_container_labels=com.docker.compose.project,com.docker.compose.service
+    volumes:
+      - /:/rootfs:ro
+      - /var/run:/var/run:ro
+      - /sys:/sys:ro
+      - /var/lib/docker/:/var/lib/docker:ro
+      - /dev/disk/:/dev/disk:ro
+    restart: unless-stopped
+
+  # Single processes by name (k6, java, postgres): this is how we watch the
+  # load generator itself when k6 runs as a plain binary, not in a container.
+  process-exporter:
+    image: ncabatoff/process-exporter:0.8.7
+    pid: host
+    command:
+      - --procfs=/host/proc
+      - --config.path=/config/process-exporter.yaml
+    volumes:
+      - /proc:/host/proc:ro
+      - ./process-exporter/process-exporter.yaml:/config/process-exporter.yaml:ro
+    restart: unless-stopped
+
+  # SlowShop's Postgres (host port 5433). If the database is not running the
+  # exporter stays up and reports pg_up 0; nothing else breaks.
+  postgres-exporter:
+    image: quay.io/prometheuscommunity/postgres-exporter:v0.21.1
+    <<: *host
+    environment:
+      DATA_SOURCE_NAME: ${SLOWSHOP_PG_DSN:-postgresql://slowshop:slowshop@host.docker.internal:5433/slowshop?sslmode=disable}
+    command:
+      - --collector.stat_statements
+      - --collector.long_running_transactions
+    restart: unless-stopped
+
+  # SlowShop's Redis (host port 6380). Same idea: redis_up 0 when absent.
+  redis-exporter:
+    image: oliver006/redis_exporter:v1.97.0
+    <<: *host
+    environment:
+      REDIS_ADDR: ${SLOWSHOP_REDIS_ADDR:-redis://host.docker.internal:6380}
+    restart: unless-stopped
+
+volumes:
+  alloy-data:
+  prometheus-data:
+  loki-data:
+  tempo-data:
+  pyroscope-data:
+  grafana-data:

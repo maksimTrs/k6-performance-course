@@ -1,0 +1,11 @@
+<document>
+@@FILE samples/prd_spring_sale.md
+</document>
+
+Find every sentence in the document that says something about speed, capacity, availability, errors or limits.
+For each one output a row: quote (exact words) | type | why | what is missing to make it testable.
+Type is one of: REQUIREMENT (release is blocked if it fails, and the document says so or implies a contract),
+GOAL (desired but not blocking), NOT TESTABLE (vague words like "fast", "scalable", "instant").
+"What is missing" names the parts a testable statement needs: the metric, the statistic (average, p95, p99), the
+limit, where it is measured (client or server), under what load, over what time window, and who owns it.
+Do not invent any of the missing parts. End with the questions I should ask, one per NOT TESTABLE or incomplete row.

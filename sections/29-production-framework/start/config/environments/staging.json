@@ -1,0 +1,11 @@
+{
+  "name": "staging",
+  "production": false,
+  "apps": {
+    "slowshop": "https://slowshop.staging.example.com"
+  },
+  "allowedOrigins": ["https://slowshop.staging.example.com"],
+  "timeoutMs": 5000,
+  "maxRate": 50,
+  "maxVUs": 100
+}

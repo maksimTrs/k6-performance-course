@@ -1,0 +1,46 @@
+# GitLab CI and others in ten minutes (bonus)
+#
+# The same pipeline ideas in GitLab's language. Copy this file to the root of a
+# GitLab project as `.gitlab-ci.yml`. If you know these five ideas you can read
+# any CI system: image, service, script, artifacts, rules.
+#
+# Checked with the official GitLab CI JSON schema:
+#   check-jsonschema --builtin-schema vendor.gitlab-ci 09_gitlab-ci.yml
+# Run locally with gitlab-ci-local (community tool, Docker; not GitLab itself):
+#   gitlab-ci-local --list ; gitlab-ci-local
+
+# ---
+# Stages run in order; jobs in the same stage run in parallel.
+# The variables are visible in every job. FF_NETWORK_PER_BUILD puts the job and
+# its services on one network, so the service is reachable by its alias.
+
+
+# ---
+# A hidden job (the name starts with a dot) is a template.
+# `image` is GitLab's version of the Docker agent: every job runs in a container.
+# The k6 image starts `k6` by default, and GitLab needs a shell, so the
+# entrypoint is cleared, the same trap as in Jenkins.
+
+
+# ---
+# Job 1: do the scripts still load? `k6 inspect` reads a script and prints its
+# options without sending traffic. Fast, needs no app.
+
+
+# ---
+# Job 2: the smoke gate on merge requests.
+# `services` starts the app next to the job, GitLab's version of
+# "docker compose up": no start step, no teardown step, no port to choose.
+# The job fails when k6 exits with 99, exactly like everywhere else.
+
+
+  # ---
+  # Keep the result files. `reports: junit` is special: GitLab reads the XML and
+  # shows each threshold as a test in the merge request, with pass or fail.
+  # `when: always` keeps the files of a failed job too.
+
+
+# ---
+# Job 3: the nightly load test. It runs only when a pipeline SCHEDULE starts
+# it (CI/CD > Schedules in GitLab), never on a normal push.
+# A job-level `variables` block overrides the global one for this job only.

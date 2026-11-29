@@ -1,0 +1,123 @@
+# SlowShop: app + Postgres + Redis + supplier stub.
+#   docker compose -p slowshop up -d --build      start
+#   docker compose -p slowshop down               stop (data kept)
+#   docker compose -p slowshop down -v            stop and delete the database
+name: slowshop
+
+x-telemetry: &telemetry
+  OTEL_ENABLED: ${OTEL_ENABLED:-false}
+  OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-http://host.docker.internal:4317}
+  OTEL_EXPORTER_OTLP_PROTOCOL: grpc
+  OTEL_TRACES_EXPORTER: otlp
+  OTEL_METRICS_EXPORTER: otlp
+  OTEL_LOGS_EXPORTER: otlp
+  OTEL_METRIC_EXPORT_INTERVAL: "15000"
+  OTEL_RESOURCE_ATTRIBUTES: service.namespace=k6-course,deployment.environment=local
+  PYROSCOPE_ENABLED: ${PYROSCOPE_ENABLED:-false}
+  PYROSCOPE_SERVER_ADDRESS: ${PYROSCOPE_SERVER_ADDRESS:-http://host.docker.internal:4040}
+  PYROSCOPE_FORMAT: jfr
+  PYROSCOPE_PROFILER_EVENT: itimer       # CPU samples; works in a container without extra privileges
+  PYROSCOPE_PROFILER_ALLOC: 512k         # allocation profile
+  PYROSCOPE_PROFILER_LOCK: 10ms          # lock profile: who waits for which monitor
+  PYROSCOPE_UPLOAD_INTERVAL: 15s
+
+services:
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: slowshop
+      POSTGRES_USER: slowshop
+      POSTGRES_PASSWORD: slowshop
+    # pg_stat_statements: lets you ask the database which queries cost the most.
+    # No parallel workers: one query uses one core, so timings are easy to reason about.
+    command: >
+      postgres -c shared_preload_libraries=pg_stat_statements -c pg_stat_statements.track=all
+               -c max_parallel_workers_per_gather=0 -c max_connections=100 -c shared_buffers=256MB
+    ports:
+      - "${POSTGRES_HOST_PORT:-5433}:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U slowshop -d slowshop"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+
+  redis:
+    image: redis:7
+    ports:
+      - "${REDIS_HOST_PORT:-6380}:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+
+  supplier:
+    build:
+      context: .
+      target: supplier
+    image: slowshop-supplier:local
+    environment:
+      <<: *telemetry
+      OTEL_SERVICE_NAME: supplier
+      PYROSCOPE_APPLICATION_NAME: supplier
+      PRODUCT_COUNT: ${SEED_PRODUCTS:-10000}
+      # nodelay: without it the JDK HTTP server adds about 40 ms to every small answer (Nagle + delayed ACK).
+      JAVA_OPTS: -Xmx128m -Dsun.net.httpserver.nodelay=true
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    ports:
+      - "${SUPPLIER_HOST_PORT:-8082}:8082"
+    restart: unless-stopped
+
+  app:
+    build:
+      context: .
+      target: app
+    image: slowshop:local
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      supplier:
+        condition: service_started
+    environment:
+      <<: *telemetry
+      OTEL_SERVICE_NAME: slowshop
+      PYROSCOPE_APPLICATION_NAME: slowshop
+      DB_URL: jdbc:postgresql://postgres:5432/slowshop
+      DB_USER: slowshop
+      DB_PASSWORD: slowshop
+      REDIS_HOST: redis
+      REDIS_PORT: "6379"
+      SUPPLIER_URL: http://supplier:8082
+      JWT_SECRET: ${JWT_SECRET:-dev-only-secret-change-me-please-32b}
+      SEED_PRODUCTS: ${SEED_PRODUCTS:-10000}
+      SEED_USERS: ${SEED_USERS:-50000}
+      SEED_ORDERS: ${SEED_ORDERS:-200000}
+      LEAK_BYTES: ${LEAK_BYTES:-16384}
+      LEAK_CAP_PERCENT: ${LEAK_CAP_PERCENT:-100}
+      RATE_LIMIT_RPS: ${RATE_LIMIT_RPS:-50}
+      # Fixed heap: the memory_leak fault then behaves the same on every machine.
+      # ExitOnOutOfMemoryError: when the heap is full the JVM stops at once, and `restart: unless-stopped`
+      # below starts a fresh one. That is what an orchestrator does to a real service that runs out of memory.
+      JAVA_OPTS: -Xms${SLOWSHOP_HEAP:-512m} -Xmx${SLOWSHOP_HEAP:-512m} -XX:+UseG1GC -XX:+ExitOnOutOfMemoryError
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    ports:
+      - "${SLOWSHOP_HOST_PORT:-8081}:8081"
+    cpus: ${SLOWSHOP_CPUS:-4}
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:8081/health || exit 1"]
+      interval: 5s
+      timeout: 3s
+      retries: 40
+      start_period: 20s
+    restart: unless-stopped
+
+volumes:
+  pgdata:

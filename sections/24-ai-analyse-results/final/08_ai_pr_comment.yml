@@ -1,0 +1,73 @@
+# An AI comment on every pull request in GitHub Actions.
+# Copy to .github/workflows/perf-ai-comment.yml. The GitHub Actions section built the gate; this adds the explanation.
+name: perf-ai-comment
+
+# --- keep
+# Runs on pull requests. The job may read the code and write PR comments, nothing else.
+on:
+  pull_request:
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  perf:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      # --- keep
+      # Start the system under test and install k6, as in the GitHub Actions section.
+      - name: Start SlowShop
+        run: docker compose -f apps/slowshop/docker-compose.yml up -d --wait
+      - uses: grafana/setup-k6-action@v1
+
+      # ---
+      # Run the test. run_test.sh always exits 0 and records k6's exit code in metadata.json,
+      # so a failed threshold does not stop the job before the comment is written.
+      # The gate is the LAST step, after the comment.
+      - name: Load test
+        run: bash ai/analysis/run_test.sh candidate
+
+      # ---
+      # Build the pack, then compare with the baseline pack that is committed in the repo.
+      # The comparison is plain arithmetic. It may exit 1 (regression found): that is a result.
+      - name: Pack and compare
+        run: |
+          python3 sections/24-ai-analyse-results/final/02_build_results_pack.py ai/analysis/runs/candidate
+          python3 sections/24-ai-analyse-results/final/04_compare_runs.py ai/analysis/runs/baseline ai/analysis/runs/candidate || true
+        env:
+          AI_PROVIDER: fake
+
+      # ---
+      # The AI step. In this course's CI the provider is "fake": a recorded reply, no key, no cost,
+      # the same result on every run. To use a real model set the repository variable AI_PROVIDER
+      # to "anthropic" and add the secret ANTHROPIC_API_KEY. Secrets are not available to
+      # pull requests from forks, so the step falls back to fake there instead of failing.
+      # continue-on-error: an AI outage must never block a merge.
+      - name: AI analysis
+        continue-on-error: true
+        run: |
+          if [ "$AI_PROVIDER" = "anthropic" ] && [ -n "$ANTHROPIC_API_KEY" ]; then pip install --quiet anthropic; else export AI_PROVIDER=fake; fi
+          python3 sections/24-ai-analyse-results/final/03_analyse_run.py ai/analysis/runs/candidate
+        env:
+          AI_PROVIDER: ${{ vars.AI_PROVIDER || 'fake' }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+
+      # ---
+      # Post or update ONE comment. if: always() so the comment appears when the test failed,
+      # which is exactly when people need it.
+      - name: Comment on the pull request
+        if: always()
+        run: python3 sections/24-ai-analyse-results/final/08_post_pr_comment.py ai/analysis/runs/candidate
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+
+      # ---
+      # The gate. Thresholds decide, not the model: the job fails when k6 exited non-zero.
+      - name: Gate on thresholds
+        run: |
+          code=$(python3 -c "import json;print(json.load(open('ai/analysis/runs/candidate/metadata.json'))['k6_exit_code'])")
+          echo "k6 exit code: $code"; exit "$code"

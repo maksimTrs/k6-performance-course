@@ -1,0 +1,76 @@
+# Nightly load test on a schedule
+#
+# The load test is too long for a pull request. It runs every night against a
+# fresh copy of the app and leaves a report behind.
+#
+# Lives in the repo as .github/workflows/k6-06-nightly.yml
+# Local check:  act workflow_dispatch -W .github/workflows/k6-06-nightly.yml \
+#                   --var QP_PORT=3341 --input time_scale=0.03
+#
+# VERIFY: the cron trigger itself cannot be fired locally; only the job was run (workflow_dispatch).
+
+# ---
+# `schedule` takes a cron line: minute hour day-of-month month day-of-week.
+# Three facts people learn the hard way:
+#   1. The time is UTC, always. 02:17 UTC is not 02:17 where you live.
+#   2. Scheduled runs use the workflow file on the DEFAULT branch only.
+#   3. Runs can start late when GitHub is busy, mostly at the full hour.
+#      That is why this is 02:17 and not 02:00.
+# workflow_dispatch stays, so you can test the nightly without waiting for the night.
+
+
+# ---
+# Never two nightly runs at once. If last night's run is still going, the new
+# one waits (cancel-in-progress: false) instead of both fighting for the same machine.
+
+
+# --- keep
+# Permissions and shared settings, as in the earlier workflows. Already there, not typed.
+permissions:
+  contents: read
+
+env:
+  QP_PORT: ${{ vars.QP_PORT || '3333' }}
+  BASE_URL: http://localhost:${{ vars.QP_PORT || '3333' }}
+  COMPOSE: docker compose -p k6-nightly-${{ github.run_id }} -f ci/github/compose.ci.yaml
+
+jobs:
+  load:
+    runs-on: ubuntu-latest
+    # ---
+    # The full load profile takes 13 minutes. The timeout leaves room for the
+    # setup but still stops a run that hangs.
+
+      # --- keep
+      # The usual first steps: get the code, install k6 (and start the app). Already there, not typed.
+      - name: Check out the repository
+        uses: actions/checkout@v7
+
+      - name: Install k6
+        uses: grafana/setup-k6-action@v1
+        with:
+          k6-version: '2.4.0'
+
+      - name: Start the app and wait for it
+        run: |
+          $COMPOSE up -d
+          ci/scripts/wait_for.sh "$BASE_URL/ready" 60
+          mkdir -p results
+
+      # ---
+      # The workflow says WHAT kind of test (load). The script knows the shape.
+      # TESTID names this run; it ends up in the stored summary, so a result can
+      # be traced back to the run that produced it.
+
+
+      # ---
+      # Keep the nightly report longer than a pull request report.
+      # These files are the history you look at when someone asks
+      # "since when is checkout slow?".
+
+
+      # --- keep
+      # Teardown, as in the smoke-test workflow: always stop the app. Already there, not typed.
+      - name: Stop the app
+        if: always()
+        run: $COMPOSE down --volumes --remove-orphans

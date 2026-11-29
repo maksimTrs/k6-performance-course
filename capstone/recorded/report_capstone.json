@@ -1,0 +1,14 @@
+{
+  "_note": "HAND-WRITTEN for the course, not produced by a model. It is what a good reply to the prompt in sections/25-capstone/final/08_ai_report.py looks like. It contains NO numbers: every value is a {placeholder} that the script fills from the k6 summary, so the same recorded reply is valid for any run. AI_PROVIDER=fake replays it so the lesson runs offline. No model was called on the build box: it has no API key.",
+  "reply": {
+    "what_we_tested": "We sent the traffic we expect in the busiest hour of the sale, including this year's growth: people browsing, people buying, and staff opening the sales report. In total the shop answered {requests_total} requests, about {requests_per_second} every second.",
+    "what_we_found": "Overall result: {verdict}. Out of every hundred requests, {error_percent} failed; the limit we agreed is {error_limit_percent}. For browsing, 19 out of 20 product lists arrived within {get_api_products_ms} milliseconds (limit {get_api_products_limit_ms}) and 19 out of 20 recommendation lists within {get_api_products_id_recommendations_ms} milliseconds (limit {get_api_products_id_recommendations_limit_ms}). For buying, 19 out of 20 orders were placed within {post_api_orders_ms} milliseconds (limit {post_api_orders_limit_ms}) and the page that lists a customer's orders came back within {get_api_orders_ms} milliseconds (limit {get_api_orders_limit_ms}).",
+    "what_it_means": "The table above shows each promise next to what we measured. Where a line says NO, customers would notice the wait at the busiest hour, and that item must be fixed and measured again before the sale. Where every line says yes, the shop keeps its promises at the planned traffic.",
+    "not_tested": [
+      "A sale that lasts all day: this run was minutes, not hours, so slow memory growth would not show.",
+      "Traffic above the plan, apart from the short push-notification spike profile.",
+      "Payment and delivery partners: the test environment uses a stand-in for the supplier service.",
+      "Real customer devices and networks: we measured the server, not the phone in the customer's hand."
+    ]
+  }
+}

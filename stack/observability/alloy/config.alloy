@@ -1,0 +1,110 @@
+// Grafana Alloy: the one door for telemetry.
+//
+// Why Alloy and not the plain OpenTelemetry Collector?
+//   - It IS an OpenTelemetry Collector distribution (same otelcol.* parts),
+//     so everything here maps 1:1 to a collector config.
+//   - It can also read container logs from Docker and ship them to Loki,
+//     which the collector cannot do without extra pieces.
+//   - It is what QuickPizza and Grafana's own examples use, so what you see
+//     here matches the docs you will read later.
+//   - It has a debug UI on :12345 that draws this file as a graph.
+//
+// Flow:  apps + k6  --OTLP-->  receiver --> batch --> metrics -> Prometheus
+//                                                     logs    -> Loki
+//                                                     traces  -> Tempo
+//        docker container logs ---------------------> Loki
+
+// ---------------------------------------------------------------- OTLP in
+otelcol.receiver.otlp "in" {
+  grpc { endpoint = "0.0.0.0:4317" }
+  http { endpoint = "0.0.0.0:4318" }
+
+  output {
+    metrics = [otelcol.processor.batch.default.input]
+    logs    = [otelcol.processor.batch.default.input]
+    traces  = [otelcol.processor.batch.default.input]
+  }
+}
+
+// Send in batches: fewer, bigger requests to the backends.
+otelcol.processor.batch "default" {
+  timeout = "2s"
+
+  output {
+    metrics = [otelcol.exporter.otlphttp.prometheus.input]
+    logs    = [otelcol.exporter.otlphttp.loki.input]
+    traces  = [otelcol.exporter.otlp.tempo.input]
+  }
+}
+
+// --------------------------------------------------------------- OTLP out
+// Prometheus 3 speaks OTLP natively: no conversion step in between, and
+// exponential histograms arrive as native histograms.
+otelcol.exporter.otlphttp "prometheus" {
+  client {
+    endpoint = "http://prometheus:9090/api/v1/otlp"
+    tls { insecure = true }
+  }
+}
+
+// Loki speaks OTLP too: attributes become structured metadata.
+otelcol.exporter.otlphttp "loki" {
+  client {
+    endpoint = "http://loki:3100/otlp"
+    tls { insecure = true }
+  }
+}
+
+otelcol.exporter.otlp "tempo" {
+  client {
+    endpoint = "tempo:4317"
+    tls { insecure = true }
+  }
+}
+
+// ---------------------------------------------------- container logs in
+// Every container on this Docker host, with useful labels.
+discovery.docker "containers" {
+  host = "unix:///var/run/docker.sock"
+}
+
+discovery.relabel "containers" {
+  targets = discovery.docker.containers.targets
+
+  // /quickpizza -> container="quickpizza"
+  rule {
+    source_labels = ["__meta_docker_container_name"]
+    regex         = "/(.*)"
+    target_label  = "container"
+  }
+  rule {
+    source_labels = ["__meta_docker_container_label_com_docker_compose_project"]
+    target_label  = "compose_project"
+  }
+  rule {
+    source_labels = ["__meta_docker_container_label_com_docker_compose_service"]
+    target_label  = "compose_service"
+  }
+  // service_name is the label Grafana's log views group by.
+  rule {
+    source_labels = ["__meta_docker_container_name"]
+    regex         = "/(.*)"
+    target_label  = "service_name"
+  }
+  rule {
+    target_label = "source"
+    replacement  = "docker"
+  }
+}
+
+loki.source.docker "containers" {
+  host          = "unix:///var/run/docker.sock"
+  targets       = discovery.relabel.containers.output
+  forward_to    = [loki.write.local.receiver]
+}
+
+loki.write "local" {
+  endpoint {
+    url = "http://loki:3100/loki/api/v1/push"
+  }
+}

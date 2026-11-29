@@ -1,0 +1,11 @@
+{
+  "name": "quickpizza-playwright-original",
+  "private": true,
+  "description": "The Playwright test we convert to k6",
+  "scripts": {
+    "test": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.1"
+  }
+}

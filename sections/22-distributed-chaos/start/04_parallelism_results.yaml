@@ -1,0 +1,46 @@
+# Parallelism, segments, collecting results
+# Before:  bash k8s/host-otlp.sh          (name for the host OTLP receiver)
+# Run:     kubectl apply -f 04_parallelism_results.yaml
+# Segments: kubectl get pods -l k6_cr=qp-distributed,runner=true \
+#             -o jsonpath='{range .items[*]}{.spec.containers[0].command}{"\n"}{end}'
+# Results: bash k8s/collect-results.sh qp-distributed
+
+# --- keep
+# Setup that is not typed on camera.
+apiVersion: k6.io/v1alpha1
+kind: TestRun
+metadata:
+  name: qp-distributed
+spec:
+  script:
+    configMap:
+      name: qp-load
+      file: qp-load.js
+  # ---
+  # Four runner pods. The operator does NOT run the test four times.
+  # It gives each runner an execution segment: 0-1/4, 1/4-2/4 and so on.
+  # The script says 60 requests per second, so each runner sends 15.
+
+  # ---
+  # The problem with four runners: four separate end-of-test summaries, and
+  # every runner checks the thresholds on its own quarter of the data.
+  # So we send the metrics out of the pods while the test runs.
+  # --out opentelemetry is the current output; the tag testid is how we
+  # find this run later in Prometheus and Grafana.
+
+    # ---
+    # The output is configured with environment variables.
+    # Trap: "localhost:4317" inside a pod is the pod itself. We point at the
+    # Service host-otlp, which forwards to the collector on the host.
+
+      # ---
+      # Each pod must be told apart, or four runners overwrite each other's
+      # series. The Downward API puts the pod name into the environment and
+      # OTEL_RESOURCE_ATTRIBUTES attaches it to every metric the pod sends.
+
+    # ---
+    # Spread the runners over the nodes. If all four land on one node they
+    # share its CPU and network card, and you have one big generator again.
+    # "separate: true" would do it with a hard rule: one runner per node. We
+    # have two workers and four runners, so two pods would stay Pending
+    # forever. A spread constraint says "as even as possible" instead.

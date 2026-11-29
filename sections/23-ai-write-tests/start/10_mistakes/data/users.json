@@ -1,0 +1,10 @@
+[
+  { "username": "review_user_01", "password": "review-pass-1" },
+  { "username": "review_user_02", "password": "review-pass-1" },
+  { "username": "review_user_03", "password": "review-pass-1" },
+  { "username": "review_user_04", "password": "review-pass-1" },
+  { "username": "review_user_05", "password": "review-pass-1" },
+  { "username": "review_user_06", "password": "review-pass-1" },
+  { "username": "review_user_07", "password": "review-pass-1" },
+  { "username": "review_user_08", "password": "review-pass-1" }
+]

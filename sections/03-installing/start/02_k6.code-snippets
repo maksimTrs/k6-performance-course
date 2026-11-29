@@ -1,0 +1,54 @@
+{
+  "k6 script skeleton": {
+    "scope": "javascript,typescript",
+    "prefix": "k6script",
+    "description": "A k6 script: imports, options, default function",
+    "body": [
+      "import http from 'k6/http';",
+      "import { check, sleep } from 'k6';",
+      "",
+      "const BASE_URL = __ENV.BASE_URL || 'http://localhost:3333';",
+      "",
+      "export const options = {",
+      "  vus: ${1:1},",
+      "  duration: '${2:10s}',",
+      "};",
+      "",
+      "export default function () {",
+      "  const res = http.get(`\\${BASE_URL}${3:/api/quotes}`);",
+      "  check(res, { 'status is 200': (r) => r.status === 200 });",
+      "  sleep(1);",
+      "}"
+    ]
+  },
+  "k6 check": {
+    "scope": "javascript,typescript",
+    "prefix": "k6check",
+    "description": "A check on a response",
+    "body": ["check(${1:res}, {", "  '${2:status is 200}': (r) => ${3:r.status === 200},", "});"]
+  },
+  "k6 thresholds": {
+    "scope": "javascript,typescript",
+    "prefix": "k6thresholds",
+    "description": "The three usual thresholds",
+    "body": [
+      "thresholds: {",
+      "  http_req_failed: ['rate<${1:0.01}'],",
+      "  http_req_duration: ['p(95)<${2:500}'],",
+      "  checks: ['rate>${3:0.99}'],",
+      "},"
+    ]
+  },
+  "k6 stages": {
+    "scope": "javascript,typescript",
+    "prefix": "k6stages",
+    "description": "Ramp up, hold, ramp down",
+    "body": [
+      "stages: [",
+      "  { duration: '${1:30s}', target: ${2:20} },",
+      "  { duration: '${3:1m}', target: ${2:20} },",
+      "  { duration: '${4:30s}', target: 0 },",
+      "],"
+    ]
+  }
+}

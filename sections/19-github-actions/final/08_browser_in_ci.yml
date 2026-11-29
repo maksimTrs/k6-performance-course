@@ -1,0 +1,93 @@
+# Browser tests in CI
+#
+# A real Chrome on a CI runner: no screen, running as root inside a container
+# or VM. Three small settings make it work, and a screenshot makes it debuggable.
+#
+# Lives in the repo as .github/workflows/k6-08-browser.yml
+# Local check:  act workflow_dispatch -W .github/workflows/k6-08-browser.yml --var QP_PORT=3341 \
+#                   --artifact-server-path /tmp/artifacts
+#
+# VERIFY: proven with act only on a runner image that already has Chrome, like GitHub-hosted runners.
+# On an image WITHOUT Chrome, setup-k6-action v1.3.0 tries `sudo apt-key add` and fails on Ubuntu 24.04
+# ("apt-key: command not found"). Confirm on a real GitHub-hosted runner.
+
+# --- keep
+# Name, triggers and shared settings, as in the earlier workflows. Already there, not typed.
+name: k6 browser test
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'ci/tests/browser.js'
+
+permissions:
+  contents: read
+
+env:
+  QP_PORT: ${{ vars.QP_PORT || '3333' }}
+  BASE_URL: http://localhost:${{ vars.QP_PORT || '3333' }}
+  COMPOSE: docker compose -p k6-browser-${{ github.run_id }} -f ci/github/compose.ci.yaml
+
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v7
+
+      # ---
+      # `browser: true` is the only change to the install step.
+      # The action then also installs Chrome, and it sets K6_BROWSER_ARGS=no-sandbox
+      # for the following steps. Chrome's sandbox needs kernel features that CI
+      # containers do not give to root; without the flag Chrome refuses to start.
+      - name: Install k6 and Chrome
+        uses: grafana/setup-k6-action@v1
+        with:
+          k6-version: '2.4.0'
+          browser: true
+
+      # --- keep
+      # Start the app and wait until it is ready, as in the smoke-test workflow. Already there, not typed.
+      - name: Start the app and wait for it
+        run: |
+          $COMPOSE up -d
+          ci/scripts/wait_for.sh "$BASE_URL/ready" 60
+          mkdir -p results
+
+      # ---
+      # Run the browser test. K6_BROWSER_HEADLESS=true is the default, written
+      # here so nobody has to wonder: a runner has no display.
+      # Keep the browser test tiny in CI: one VU, a few iterations. One Chrome
+      # needs about as much CPU and memory as hundreds of protocol-level VUs.
+      - name: Run the browser test
+        uses: grafana/run-k6-action@v1
+        env:
+          K6_BROWSER_HEADLESS: 'true'
+          ITERATIONS: '3'
+        with:
+          path: ci/tests/browser.js
+          debug: true
+
+      # ---
+      # The script takes a screenshot when a step fails. Upload the folder even
+      # on failure, especially on failure. A browser test that fails in CI and
+      # passes on your laptop is solved by looking at that picture.
+      - name: Upload results and screenshots
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: k6-browser-${{ github.run_id }}
+          path: results/
+          retention-days: 14
+
+      - name: Add the table to the run page
+        if: always()
+        run: cat results/summary.md >> "$GITHUB_STEP_SUMMARY" || true
+
+      # --- keep
+      # Teardown, as in the smoke-test workflow: always stop the app. Already there, not typed.
+      - name: Stop the app
+        if: always()
+        run: $COMPOSE down --volumes --remove-orphans

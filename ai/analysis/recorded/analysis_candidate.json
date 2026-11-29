@@ -1,0 +1,138 @@
+{
+ "_note": "HAND-WRITTEN for the course, not produced by a model. It is what a good reply looks like for ai/analysis/runs/candidate (values copied from that pack). AI_PROVIDER=fake replays it so the lesson runs offline. No model was called on the build box: it has no API key.",
+ "reply": {
+  "verdict": "fail",
+  "summary": "The run failed two latency thresholds. One endpoint, product recommendations, became slow for almost every call; the other endpoints stayed fast and nothing returned an error. The pack shows what is slow, not why.",
+  "findings": [
+   {
+    "id": "F1",
+    "severity": "critical",
+    "title": "Recommendations endpoint is far over its latency budget",
+    "claim": "GET /api/products/{id}/recommendations has a p95 of 2961.12 ms against a budget of 500 ms, and its median is 2451.35 ms, so this is every call and not a slow tail.",
+    "evidence": [
+     {
+      "ref": "metrics/http_req_duration{name:GET /api/products/{id}/recommendations}/p(95)",
+      "value": 2961.12
+     },
+     {
+      "ref": "metrics/http_req_duration{name:GET /api/products/{id}/recommendations}/med",
+      "value": 2451.35
+     },
+     {
+      "ref": "thresholds/http_req_duration{name:GET /api/products/{id}/recommendations}/p(95)<500",
+      "value": "failed"
+     }
+    ],
+    "confidence": "high",
+    "next_step": "Open a trace of one slow recommendations request and see which span holds the time."
+   },
+   {
+    "id": "F2",
+    "severity": "warning",
+    "title": "The overall p95 threshold failed because of that one endpoint",
+    "claim": "The global http_req_duration p95 is 2832.98 ms and its threshold failed, while the global median is 2.33 ms: most requests are fast and one group of requests is very slow.",
+    "evidence": [
+     {
+      "ref": "metrics/http_req_duration/p(95)",
+      "value": 2832.98
+     },
+     {
+      "ref": "metrics/http_req_duration/med",
+      "value": 2.33
+     },
+     {
+      "ref": "thresholds/http_req_duration/p(95)<500",
+      "value": "failed"
+     }
+    ],
+    "confidence": "high",
+    "next_step": "Judge endpoints separately; the global number mixes two very different populations."
+   },
+   {
+    "id": "F3",
+    "severity": "info",
+    "title": "Other endpoints are within budget",
+    "claim": "The product list p95 is 3.29 ms and the product page p95 is 1.72 ms; both thresholds passed.",
+    "evidence": [
+     {
+      "ref": "metrics/http_req_duration{name:GET /api/products}/p(95)",
+      "value": 3.29
+     },
+     {
+      "ref": "metrics/http_req_duration{name:GET /api/products/{id}}/p(95)",
+      "value": 1.72
+     },
+     {
+      "ref": "thresholds/http_req_duration{name:GET /api/products}/p(95)<300",
+      "value": "passed"
+     },
+     {
+      "ref": "thresholds/http_req_duration{name:GET /api/products/{id}}/p(95)<300",
+      "value": "passed"
+     }
+    ],
+    "confidence": "high",
+    "next_step": "None."
+   },
+   {
+    "id": "F4",
+    "severity": "info",
+    "title": "Slow, not broken",
+    "claim": "No request failed: the failed-request rate is 0 and all 232 checks passed.",
+    "evidence": [
+     {
+      "ref": "metrics/http_req_failed/rate",
+      "value": 0
+     },
+     {
+      "ref": "metrics/checks/passes",
+      "value": 232
+     },
+     {
+      "ref": "metrics/checks/fails",
+      "value": 0
+     }
+    ],
+    "confidence": "high",
+    "next_step": "None."
+   },
+   {
+    "id": "F5",
+    "severity": "warning",
+    "title": "The test applied less load than planned",
+    "claim": "Only 232 requests were sent and the median iteration took 3964.19 ms. This test uses virtual users, so when the server slows down the users send less.",
+    "evidence": [
+     {
+      "ref": "metrics/http_reqs/count",
+      "value": 232
+     },
+     {
+      "ref": "metrics/iteration_duration/med",
+      "value": 3964.19
+     }
+    ],
+    "confidence": "medium",
+    "next_step": "Rerun with an arrival-rate executor to see the behaviour at a fixed request rate."
+   },
+   {
+    "id": "F6",
+    "severity": "info",
+    "title": "A fault switch was on during the run",
+    "claim": "The run metadata records the fault slow_supplier as switched on. That fits a slow recommendations call, but this pack alone does not connect the two.",
+    "evidence": [
+     {
+      "ref": "environment/faults/slow_supplier",
+      "value": true
+     }
+    ],
+    "confidence": "medium",
+    "next_step": "Confirm with a trace that the time is spent in the call to the supplier."
+   }
+  ],
+  "cannot_tell": [
+   "Root cause. The pack has client-side timings only. A trace of a slow request or the server's outbound-call metrics would show where the time goes.",
+   "Whether the shop or its supplier is slow. Needs the span breakdown of GET /api/products/{id}/recommendations.",
+   "Behaviour at the planned load. Request volume dropped with the slowdown, so capacity was not measured."
+  ]
+ }
+}

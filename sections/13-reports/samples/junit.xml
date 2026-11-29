@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites>
+  <testsuite name="k6 thresholds" tests="6" failures="2">
+    <testcase classname="k6.thresholds" name="http_req_duration: p(95)&lt;400"/>
+    <testcase classname="k6.thresholds" name="http_req_failed: rate&lt;0.01">
+      <failure message="threshold crossed">{&quot;rate&quot;:0.025380710659898477,&quot;passes&quot;:10,&quot;fails&quot;:384}</failure>
+    </testcase>
+    <testcase classname="k6.thresholds" name="http_req_duration{name:pizza}: p(95)&lt;300"/>
+    <testcase classname="k6.thresholds" name="http_req_duration{name:checkout}: p(95)&lt;250"/>
+    <testcase classname="k6.thresholds" name="checks: rate>0.99">
+      <failure message="threshold crossed">{&quot;passes&quot;:512,&quot;fails&quot;:10,&quot;rate&quot;:0.9808429118773946}</failure>
+    </testcase>
+    <testcase classname="k6.thresholds" name="http_req_duration{name:quotes}: p(95)&lt;100"/>
+  </testsuite>
+</testsuites>

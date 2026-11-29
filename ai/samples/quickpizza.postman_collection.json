@@ -1,0 +1,109 @@
+{
+  "info": {
+    "name": "QuickPizza - order and rate",
+    "description": "Hand-written for the k6 course (Postman Collection v2.1). Sign up, log in, ask for a pizza, rate it. The login request stores the token in a collection variable; the pizza request stores the pizza id.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:3333" },
+    { "key": "username", "value": "" },
+    { "key": "password", "value": "postman-pass-1" },
+    { "key": "token", "value": "" },
+    { "key": "pizzaId", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Users",
+      "item": [
+        {
+          "name": "Register user",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": { "type": "text/javascript", "exec": [
+                "pm.collectionVariables.set('username', 'pm_user_' + Date.now());"
+              ] }
+            },
+            {
+              "listen": "test",
+              "script": { "type": "text/javascript", "exec": [
+                "pm.test('status is 201', function () { pm.response.to.have.status(201); });"
+              ] }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [ { "key": "Content-Type", "value": "application/json" } ],
+            "body": { "mode": "raw", "raw": "{\"username\": \"{{username}}\", \"password\": \"{{password}}\"}" },
+            "url": { "raw": "{{baseUrl}}/api/users", "host": [ "{{baseUrl}}" ], "path": [ "api", "users" ] }
+          }
+        },
+        {
+          "name": "Login",
+          "event": [
+            {
+              "listen": "test",
+              "script": { "type": "text/javascript", "exec": [
+                "pm.test('status is 200', function () { pm.response.to.have.status(200); });",
+                "pm.collectionVariables.set('token', pm.response.json().token);"
+              ] }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [ { "key": "Content-Type", "value": "application/json" } ],
+            "body": { "mode": "raw", "raw": "{\"username\": \"{{username}}\", \"password\": \"{{password}}\"}" },
+            "url": { "raw": "{{baseUrl}}/api/users/token/login", "host": [ "{{baseUrl}}" ], "path": [ "api", "users", "token", "login" ] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Pizza",
+      "item": [
+        {
+          "name": "Get a pizza recommendation",
+          "event": [
+            {
+              "listen": "test",
+              "script": { "type": "text/javascript", "exec": [
+                "pm.test('status is 200', function () { pm.response.to.have.status(200); });",
+                "pm.test('answers in under 500 ms', function () { pm.expect(pm.response.responseTime).to.be.below(500); });",
+                "pm.collectionVariables.set('pizzaId', pm.response.json().pizza.id);"
+              ] }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Token {{token}}" }
+            ],
+            "body": { "mode": "raw", "raw": "{\"maxCaloriesPerSlice\": 1000, \"mustBeVegetarian\": false, \"excludedIngredients\": [], \"excludedTools\": [], \"maxNumberOfToppings\": 5, \"minNumberOfToppings\": 2}" },
+            "url": { "raw": "{{baseUrl}}/api/pizza", "host": [ "{{baseUrl}}" ], "path": [ "api", "pizza" ] }
+          }
+        },
+        {
+          "name": "Rate the pizza",
+          "event": [
+            {
+              "listen": "test",
+              "script": { "type": "text/javascript", "exec": [
+                "pm.test('status is 201', function () { pm.response.to.have.status(201); });"
+              ] }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Token {{token}}" }
+            ],
+            "body": { "mode": "raw", "raw": "{\"pizza_id\": {{pizzaId}}, \"stars\": 4}" },
+            "url": { "raw": "{{baseUrl}}/api/ratings", "host": [ "{{baseUrl}}" ], "path": [ "api", "ratings" ] }
+          }
+        }
+      ]
+    }
+  ]
+}

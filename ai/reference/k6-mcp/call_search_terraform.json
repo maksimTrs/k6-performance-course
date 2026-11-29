@@ -1,0 +1,9 @@
+{
+  "content": [
+    {
+      "type": "text",
+      "text": "Terraform is not installed or not available in PATH. Please install Terraform: https://developer.hashicorp.com/terraform/install"
+    }
+  ],
+  "isError": true
+}

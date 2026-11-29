@@ -1,0 +1,9 @@
+{
+  "name": "k6-script-basics",
+  "private": true,
+  "description": "Type checking for the TypeScript lesson. k6 itself needs none of this.",
+  "devDependencies": {
+    "@types/k6": "2.3.1",
+    "typescript": "7.0.2"
+  }
+}

@@ -1,0 +1,123 @@
+{
+ "_note": "HAND-WRITTEN for the course, not produced by a model. It is what a good reply looks like for ai/analysis/runs/baseline and candidate (the comparison table from lesson 24.4) (values copied from that pack). AI_PROVIDER=fake replays it so the lesson runs offline. No model was called on the build box: it has no API key.",
+ "reply": {
+  "verdict": "fail",
+  "summary": "The two runs are not a like-for-like comparison: a fault switch differs between them. With that said, one endpoint regressed heavily, throughput fell with it, and everything else is unchanged or has too few samples to judge.",
+  "findings": [
+   {
+    "id": "C1",
+    "severity": "warning",
+    "title": "The runs differ in more than the code",
+    "claim": "The candidate ran with the fault slow_supplier switched on. Treat every difference below as possibly caused by that switch.",
+    "evidence": [
+     {
+      "ref": "environment/faults/slow_supplier",
+      "value": true
+     }
+    ],
+    "confidence": "high",
+    "next_step": "Rerun the candidate with the same fault settings as the baseline."
+   },
+   {
+    "id": "C2",
+    "severity": "critical",
+    "title": "Recommendations regressed",
+    "claim": "The recommendations p95 went from 55.72 ms to 2961.12 ms and the median from 13.68 ms to 2451.35 ms. The comparison marks both as a regression.",
+    "evidence": [
+     {
+      "ref": "comparison/http_req_duration{name:GET /api/products/{id}/recommendations}/p(95)/baseline",
+      "value": 55.72
+     },
+     {
+      "ref": "comparison/http_req_duration{name:GET /api/products/{id}/recommendations}/p(95)/candidate",
+      "value": 2961.12
+     },
+     {
+      "ref": "comparison/http_req_duration{name:GET /api/products/{id}/recommendations}/med/baseline",
+      "value": 13.68
+     },
+     {
+      "ref": "comparison/http_req_duration{name:GET /api/products/{id}/recommendations}/med/candidate",
+      "value": 2451.35
+     },
+     {
+      "ref": "comparison/http_req_duration{name:GET /api/products/{id}/recommendations}/p(95)/verdict",
+      "value": "regression"
+     }
+    ],
+    "confidence": "high",
+    "next_step": "Compare one trace of this endpoint from each run."
+   },
+   {
+    "id": "C3",
+    "severity": "warning",
+    "title": "Throughput fell, as a consequence",
+    "claim": "Requests per second fell from 21.0851 to 8.2721. With a fixed number of virtual users this follows from slower responses; it is the same problem seen from the other side, not a second one.",
+    "evidence": [
+     {
+      "ref": "comparison/http_reqs/rate/baseline",
+      "value": 21.0851
+     },
+     {
+      "ref": "comparison/http_reqs/rate/candidate",
+      "value": 8.2721
+     },
+     {
+      "ref": "comparison/http_reqs/rate/verdict",
+      "value": "regression"
+     }
+    ],
+    "confidence": "medium",
+    "next_step": "None beyond C2."
+   },
+   {
+    "id": "C4",
+    "severity": "info",
+    "title": "The global p95 moved because of one endpoint",
+    "claim": "The global p95 went from 40.03 ms to 2832.98 ms while the global median is marked as unchanged.",
+    "evidence": [
+     {
+      "ref": "comparison/http_req_duration/p(95)/baseline",
+      "value": 40.03
+     },
+     {
+      "ref": "comparison/http_req_duration/p(95)/candidate",
+      "value": 2832.98
+     },
+     {
+      "ref": "comparison/http_req_duration/med/verdict",
+      "value": "same"
+     }
+    ],
+    "confidence": "high",
+    "next_step": "None."
+   },
+   {
+    "id": "C5",
+    "severity": "info",
+    "title": "No verdict for login, cart and checkout",
+    "claim": "These three endpoints are marked too_few_samples in both statistics, so the comparison says nothing about them.",
+    "evidence": [
+     {
+      "ref": "comparison/http_req_duration{name:POST /api/orders}/p(95)/verdict",
+      "value": "too_few_samples"
+     },
+     {
+      "ref": "comparison/http_req_duration{name:POST /api/auth/login}/p(95)/verdict",
+      "value": "too_few_samples"
+     },
+     {
+      "ref": "comparison/http_req_duration{name:POST /api/cart/items}/p(95)/verdict",
+      "value": "too_few_samples"
+     }
+    ],
+    "confidence": "high",
+    "next_step": "Run longer to get at least a few hundred samples per endpoint."
+   }
+  ],
+  "cannot_tell": [
+   "Whether the code changed anything. The environment differed, so this comparison cannot separate code from configuration.",
+   "Where the recommendations time is spent. Needs traces from both runs."
+  ]
+ }
+}

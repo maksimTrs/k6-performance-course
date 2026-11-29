@@ -1,0 +1,8 @@
+time="2026-11-18T18:51:46Z" level=info msg="Automatic extension resolution is enabled. The current k6 binary doesn't satisfy all dependencies, it's required to provision a custom binary." deps="subcommand:explore"
+time="2026-11-18T18:51:46Z" level=info msg="Using cached k6 binary" artifact_id=41efe7a8d2ef139184160e7a1e0d167103bf10c9 deps="map[k6:v2.4.0 subcommand:explore:v1.2.2]" path=/home/ubuntu/.cache/k6/builds/41efe7a8d2ef139184160e7a1e0d167103bf10c9/k6
+MODULE                                     LATEST   TYPE  TIER  DESCRIPTION
+github.com/grafana/mcp-k6                  v0.7.0   sub   off   An MCP server for k6 for AI agents
+github.com/grafana/xk6-docs                v0.0.12  sub   off   CLI k6 docs for AI agents and users
+github.com/grafana/xk6-subcommand-agent    v0.2.1   sub   off   Bootstrap an AI-assisted k6 testing workflow in any ...
+github.com/grafana/xk6-subcommand-explore  v1.2.2   sub   off   Explore k6 extensions for Automatic Resolution
+github.com/grafana/xk6-subcommand-openapi  v0.1.0   sub   off   Convert OpenAPI specs into k6 client libs

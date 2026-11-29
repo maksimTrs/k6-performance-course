@@ -1,0 +1,27 @@
+{
+  "name": "shop-performance-framework",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "node --import tsx --test tests/*.test.ts",
+    "smoke": "node tools/run.mjs smoke",
+    "load": "node tools/run.mjs load",
+    "stress": "node tools/run.mjs stress",
+    "spike": "node tools/run.mjs spike",
+    "soak": "node tools/run.mjs soak",
+    "data:generate": "node tools/generate-data.mjs",
+    "verify": "node tools/verify.mjs",
+    "profiles": "node tools/profiles.mjs"
+  },
+  "devDependencies": {
+    "@types/k6": "2.3.1",
+    "@types/node": "22.15.30",
+    "tsx": "4.20.6",
+    "typescript": "5.9.3"
+  }
+}

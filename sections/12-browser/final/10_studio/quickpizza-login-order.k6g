@@ -1,0 +1,151 @@
+{
+  "version": "3.0",
+  "recordingPath": "../Recordings/quickpizza.test - 2026-11-18.har",
+  "options": {
+    "loadProfile": {
+      "executor": "ramping-vus",
+      "stages": [
+        {
+          "target": 5,
+          "duration": "10s"
+        },
+        {
+          "target": 5,
+          "duration": "15s"
+        },
+        {
+          "target": 0,
+          "duration": "5s"
+        }
+      ]
+    },
+    "thinkTime": {
+      "sleepType": "groups",
+      "timing": {
+        "type": "range",
+        "value": {
+          "min": 1,
+          "max": 3
+        }
+      }
+    },
+    "thresholds": [],
+    "cloud": {
+      "loadZones": {
+        "distribution": "even",
+        "zones": []
+      }
+    }
+  },
+  "testData": {
+    "variables": [
+      {
+        "name": "username",
+        "value": "default"
+      },
+      {
+        "name": "password",
+        "value": "12345678"
+      }
+    ],
+    "files": []
+  },
+  "rules": [
+    {
+      "id": "0dafbc67-993b-478b-b689-096d5b44b267",
+      "enabled": true,
+      "type": "correlation",
+      "extractor": {
+        "filter": {
+          "path": "/api/csrf-token"
+        },
+        "selector": {
+          "type": "begin-end",
+          "from": "headers",
+          "begin": "csrf_token=",
+          "end": ";"
+        },
+        "extractionMode": "single"
+      },
+      "replacer": {
+        "filter": {
+          "path": ""
+        }
+      }
+    },
+    {
+      "id": "e6c770d9-4dc6-46bf-84ea-5a31bae34d43",
+      "enabled": true,
+      "type": "correlation",
+      "extractor": {
+        "filter": {
+          "path": "/api/pizza"
+        },
+        "selector": {
+          "type": "json",
+          "from": "body",
+          "path": "pizza.id"
+        },
+        "extractionMode": "single"
+      },
+      "replacer": {
+        "filter": {
+          "path": "/api/ratings"
+        }
+      }
+    },
+    {
+      "id": "48512088-5527-45d4-b914-0abc62aecef1",
+      "enabled": true,
+      "type": "parameterization",
+      "filter": {
+        "path": "/api/users/token/login"
+      },
+      "selector": {
+        "type": "json",
+        "from": "body",
+        "path": "username"
+      },
+      "value": {
+        "type": "variable",
+        "variableName": "username"
+      }
+    },
+    {
+      "id": "cd55dbe4-a32c-41e0-9653-bc4162f4e35d",
+      "enabled": true,
+      "type": "parameterization",
+      "filter": {
+        "path": "/api/users/token/login"
+      },
+      "selector": {
+        "type": "json",
+        "from": "body",
+        "path": "password"
+      },
+      "value": {
+        "type": "variable",
+        "variableName": "password"
+      }
+    },
+    {
+      "id": "7357b6da-73af-4ed8-aaab-ed264f6e5250",
+      "enabled": true,
+      "type": "verification",
+      "filter": {
+        "path": ""
+      },
+      "target": "status",
+      "operator": "equals",
+      "value": {
+        "type": "recordedValue"
+      }
+    }
+  ],
+  "allowlist": [
+    "quickpizza.test"
+  ],
+  "includeStaticAssets": false,
+  "scriptName": "studio_http_generated_v2.js",
+  "wizardUsed": false
+}

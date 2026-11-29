@@ -1,0 +1,58 @@
+// Shared thresholds and profiles
+// Run:   k6 run 03_thresholds_profiles.ts                         (smoke, the default)
+// Look:  k6 inspect -e PROFILE=breakpoint 03_thresholds_profiles.ts   (prints the options, sends nothing)
+// The full version of this file is framework/config/profiles.ts + thresholds.ts.
+
+// --- keep
+// Already in the start file. Not typed on camera.
+import type { Options, Scenario, Threshold } from 'k6/options';
+import { pizzaSmoke } from '../../../framework/flows/pizza.flow.ts';
+
+type Thresholds = Record<string, Threshold[]>;
+type ProfileName = 'smoke' | 'load' | 'stress' | 'spike' | 'breakpoint' | 'soak';
+
+// ---
+// The six load profiles are DATA, so they live in a JSON file, not in code.
+// open() reads a file in the init stage. The path is relative to this file.
+// Each entry in the JSON is a k6 scenario: an executor and its numbers.
+// Open framework/config/profiles.json next to this file while you type.
+
+
+// ---
+// Which profile? An environment variable decides, with a SAFE default.
+// The default is smoke on purpose: if somebody forgets -e PROFILE,
+// the worst that happens is a 30 second test with two users.
+// A wrong name must stop the run here, in the init stage, with a clear
+// message. Without this check a typo gives "undefined" and a confusing error later.
+
+
+// ---
+// Thresholds are shared the same way. First the BASE gate, the service
+// level every test must meet. These numbers come from the SLO, not from
+// the last test run.
+
+
+// ---
+// Then only the DIFFERENCE per profile. A smoke test allows no failure at all.
+// A stress test accepts slower answers. A breakpoint test uses the
+// threshold as its stop button: abortOnFail ends the run when the limit is crossed.
+// Profiles that need nothing special are simply not listed.
+
+
+// ---
+// Put the pieces together. The spread operator merges per METRIC:
+// a profile that names http_req_duration replaces the base list for that
+// metric and leaves the others alone.
+// The tags put the profile name on every sample, so in Grafana you can
+// tell a smoke run from a load run of the same test.
+
+
+// --- keep
+// Already in the start file. Not typed on camera.
+export function setup(): void {
+  console.info(`profile "${name}": ${profile.description}`);
+}
+
+export default function (): void {
+  pizzaSmoke();
+}

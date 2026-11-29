@@ -1,0 +1,63 @@
+{
+ "_note": "HAND-WRITTEN for the course, not produced by a model. Values copied from ai/analysis/runs/candidate/comparison.json. AI_PROVIDER=fake replays it so lesson 24.9 runs offline.",
+ "reply": {
+  "headline": "Product recommendations became very slow in this test; the rest of the shop was unaffected",
+  "what_we_tested": {
+   "text": "We ran the same browse-and-buy test twice against the shop with 10 simulated shoppers, once as a reference and once on the version under review. The second run had a test switch turned on that makes the outside supplier service answer slowly.",
+   "evidence": [
+    {
+     "ref": "metrics/vus_max/value",
+     "value": 10
+    },
+    {
+     "ref": "environment/faults/slow_supplier",
+     "value": true
+    }
+   ]
+  },
+  "what_we_found": {
+   "text": "The recommendations box on the product page went from a typical wait of 13.68 ms to 2451.35 ms. Browsing, the product page itself and login stayed as fast as before, and no request failed.",
+   "evidence": [
+    {
+     "ref": "comparison/http_req_duration{name:GET /api/products/{id}/recommendations}/med/baseline",
+     "value": 13.68
+    },
+    {
+     "ref": "comparison/http_req_duration{name:GET /api/products/{id}/recommendations}/med/candidate",
+     "value": 2451.35
+    },
+    {
+     "ref": "metrics/http_req_failed/rate",
+     "value": 0
+    }
+   ]
+  },
+  "risk_to_users": {
+   "text": "A shopper who opens a product page would wait two to three seconds for recommendations whenever the supplier is slow. Nothing breaks, but the page feels stuck, and the shop serves fewer shoppers in the same time.",
+   "evidence": [
+    {
+     "ref": "comparison/http_req_duration{name:GET /api/products/{id}/recommendations}/med/candidate",
+     "value": 2451.35
+    },
+    {
+     "ref": "comparison/http_reqs/rate/verdict",
+     "value": "regression"
+    }
+   ]
+  },
+  "recommendation": {
+   "text": "Do not treat this as a release blocker by itself, because the slowness was switched on deliberately for the test. Ask the team to decide how the product page should behave when the supplier is slow, for example showing the page without recommendations after a short wait.",
+   "evidence": [
+    {
+     "ref": "environment/faults/slow_supplier",
+     "value": true
+    }
+   ]
+  },
+  "open_questions": [
+   "How often is the real supplier this slow? The test cannot tell; the supplier's own monitoring can.",
+   "Login, basket and checkout were called too few times in this short test to compare.",
+   "The test used 10 shoppers. Behaviour at real traffic levels was not measured."
+  ]
+ }
+}

@@ -1,0 +1,69 @@
+{
+  "smoke": {
+    "description": "Does the script work and is the system alive? Tiny load, short.",
+    "scenario": { "executor": "constant-vus", "vus": 2, "duration": "30s" }
+  },
+  "load": {
+    "description": "A normal busy day: ramp up, hold the expected load, ramp down.",
+    "scenario": {
+      "executor": "ramping-vus",
+      "startVUs": 0,
+      "stages": [
+        { "duration": "2m", "target": 20 },
+        { "duration": "6m", "target": 20 },
+        { "duration": "1m", "target": 0 }
+      ],
+      "gracefulRampDown": "30s"
+    }
+  },
+  "stress": {
+    "description": "More than a normal day (about 2x): does it degrade gently or fall over?",
+    "scenario": {
+      "executor": "ramping-vus",
+      "startVUs": 0,
+      "stages": [
+        { "duration": "3m", "target": 40 },
+        { "duration": "8m", "target": 40 },
+        { "duration": "2m", "target": 0 }
+      ],
+      "gracefulRampDown": "30s"
+    }
+  },
+  "spike": {
+    "description": "A sudden crowd: almost no ramp, a short peak, then gone.",
+    "scenario": {
+      "executor": "ramping-vus",
+      "startVUs": 0,
+      "stages": [
+        { "duration": "20s", "target": 100 },
+        { "duration": "1m", "target": 100 },
+        { "duration": "20s", "target": 0 }
+      ],
+      "gracefulRampDown": "10s"
+    }
+  },
+  "breakpoint": {
+    "description": "Keep raising the arrival rate until a threshold aborts the run. The rate at the abort is the limit.",
+    "scenario": {
+      "executor": "ramping-arrival-rate",
+      "startRate": 5,
+      "timeUnit": "1s",
+      "preAllocatedVUs": 50,
+      "maxVUs": 500,
+      "stages": [{ "duration": "20m", "target": 400 }]
+    }
+  },
+  "soak": {
+    "description": "Normal load for hours: memory leaks, pool leaks, slow degradation.",
+    "scenario": {
+      "executor": "ramping-vus",
+      "startVUs": 0,
+      "stages": [
+        { "duration": "5m", "target": 20 },
+        { "duration": "4h", "target": 20 },
+        { "duration": "5m", "target": 0 }
+      ],
+      "gracefulRampDown": "30s"
+    }
+  }
+}

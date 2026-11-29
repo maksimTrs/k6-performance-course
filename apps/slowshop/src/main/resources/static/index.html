@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><link rel="icon" href="data:,"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SlowShop: products</title>
+  <link rel="stylesheet" href="/style.css"><script src="/app.js"></script>
+</head>
+<body>
+<main>
+  <h1>Products</h1>
+  <form class="toolbar" id="search-form">
+    <input id="search-input" name="q" placeholder="Search products" aria-label="Search products">
+    <select id="category-select" name="category" aria-label="Category">
+      <option value="">All categories</option>
+      <option>home</option><option>office</option><option>outdoor</option><option>kitchen</option>
+      <option>audio</option><option>fashion</option><option>travel</option><option>gadgets</option>
+    </select>
+    <button type="submit" id="search-button">Search</button>
+  </form>
+  <p class="muted" id="result-count"></p>
+  <div class="grid" id="product-grid" data-testid="product-grid"></div>
+  <div class="pager">
+    <button class="secondary" id="prev-page">Previous</button>
+    <span id="page-label"></span>
+    <button class="secondary" id="next-page">Next</button>
+  </div>
+</main>
+<script>
+  let page = Number(Shop.param('page') || 1);
+  const size = 12;
+
+  async function load() {
+    const q = Shop.el('search-input').value, category = Shop.el('category-select').value;
+    const query = new URLSearchParams({ page, size });
+    if (q) query.set('q', q);
+    if (category) query.set('category', category);
+    const data = await Shop.api('/api/products?' + query);
+    Shop.el('result-count').textContent = data.total + ' products';
+    Shop.el('page-label').textContent = 'Page ' + data.page + ' of ' + Math.max(1, Math.ceil(data.total / data.size));
+    Shop.el('prev-page').disabled = data.page <= 1;
+    Shop.el('next-page').disabled = data.page * data.size >= data.total;
+    Shop.el('product-grid').innerHTML = data.items.map((p) => `
+      <article class="card product-card" data-testid="product-card" data-product-id="${p.id}">
+        <h2><a class="product-link" href="/product.html?id=${p.id}">${Shop.esc(p.name)}</a></h2>
+        <span class="muted">${Shop.esc(p.category)} · ${p.reviewCount || 0} reviews${p.rating ? ' · ' + p.rating + ' / 5' : ''}</span>
+        <span class="price">${Shop.money(p.price)}</span>
+      </article>`).join('');
+  }
+
+  Shop.el('search-form').addEventListener('submit', (e) => { e.preventDefault(); page = 1; load(); });
+  Shop.el('prev-page').addEventListener('click', () => { page--; load(); });
+  Shop.el('next-page').addEventListener('click', () => { page++; load(); });
+  load();
+</script>
+</body>
+</html>

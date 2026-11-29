@@ -1,0 +1,81 @@
+server:
+  port: ${SERVER_PORT:8081}
+  tomcat:
+    threads:
+      max: 200
+    mbeanregistry:
+      enabled: true          # exposes tomcat_threads_* metrics
+
+spring:
+  application:
+    name: slowshop
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5433/slowshop}
+    username: ${DB_USER:slowshop}
+    password: ${DB_PASSWORD:slowshop}
+    hikari:
+      pool-name: slowshop-pool
+      maximum-pool-size: ${DB_POOL_SIZE:20}
+      minimum-idle: ${DB_POOL_SIZE:20}
+      connection-timeout: 3000   # ms a request waits for a connection before it fails (503)
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6380}
+      timeout: 2s
+  jackson:
+    default-property-inclusion: non_null
+  mvc:
+    problemdetails:
+      enabled: false
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus,metrics,threaddump,heapdump
+  endpoint:
+    health:
+      show-details: always
+  metrics:
+    tags:
+      application: slowshop
+    distribution:
+      percentiles-histogram:
+        http.server.requests: true
+      minimum-expected-value:
+        http.server.requests: 1ms
+      maximum-expected-value:
+        http.server.requests: 10s
+
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+  paths-to-match: /api/**, /health, /admin/**
+
+logging:
+  pattern:
+    # trace_id / span_id are put in the MDC by the OpenTelemetry Java agent when it is attached.
+    console: "%d{HH:mm:ss.SSS} %-5level [%thread] trace_id=%X{trace_id:-} span_id=%X{span_id:-} %logger{24} - %msg%n"
+
+slowshop:
+  jwt-secret: ${JWT_SECRET:dev-only-secret-change-me-please-32b}
+  supplier-url: ${SUPPLIER_URL:http://localhost:8082}
+  seed:
+    products: ${SEED_PRODUCTS:10000}
+    users: ${SEED_USERS:50000}
+    orders: ${SEED_ORDERS:200000}
+    reviews: ${SEED_REVIEWS:30000}
+  fault:
+    small-pool-size: 3
+    leak-bytes-per-request: ${LEAK_BYTES:16384}
+    leak-cap-percent: ${LEAK_CAP_PERCENT:100}
+    rate-limit-rps: ${RATE_LIMIT_RPS:50}
+    supplier-timeout-ms: 800
+    report-cache-ttl-seconds: 60
+    stampede-ttl-seconds: 1
+    lock-hold-ms: 40
+    starve-threads: 2
+    starve-sleep-ms: 100

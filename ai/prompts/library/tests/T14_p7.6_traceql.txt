@@ -1,0 +1,7 @@
+Service slowshop, route GET /api/products/{id}/recommendations, slow means over 1000 ms, window 2026-11-18T19:22:34Z to 2026-11-18T19:23:02Z.
+
+Write two TraceQL queries for Tempo (uid tempo): (1) traces that contain a server span for that route slower
+than the threshold; (2) using the structural operator >>, the child spans under that route that are themselves slow,
+so we see where the time goes. Say for each whether `duration` refers to a span or to the whole trace. Run them over the
+window (or tell me to) and return at most 3 trace ids with their durations. Do not state a cause; say which span was the
+longest and what attributes name it (for example server.address for an outbound call).

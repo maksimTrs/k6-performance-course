@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><link rel="icon" href="data:,"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SlowShop: log in</title>
+  <link rel="stylesheet" href="/style.css"><script src="/app.js"></script>
+</head>
+<body>
+<main>
+  <h1>Log in</h1>
+  <div class="panel">
+    <form class="stack" id="login-form">
+      <label>Email <input id="email" type="email" required value="user1@example.test" autocomplete="username"></label>
+      <label>Password <input id="password" type="password" required value="Passw0rd!" autocomplete="current-password"></label>
+      <button type="submit" id="login-button">Log in</button>
+      <p class="error" id="login-error" role="alert"></p>
+    </form>
+    <p class="muted">Seeded accounts: user1@example.test to user50000@example.test, password Passw0rd!</p>
+  </div>
+</main>
+<script>
+  Shop.el('login-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const email = Shop.el('email').value;
+    try {
+      const data = await Shop.api('/api/auth/login', { method: 'POST', noRedirect: true,
+        body: JSON.stringify({ email, password: Shop.el('password').value }) });
+      localStorage.setItem('slowshop.token', data.token);
+      localStorage.setItem('slowshop.email', email);
+      location.href = Shop.param('next') || '/';
+    } catch (err) {
+      Shop.el('login-error').textContent = err.message;
+    }
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,13 @@
+<requirement>Write a k6 load test for the QuickPizza ratings feature. 30 ratings per second for 20 seconds. Users log in, get a pizza and rate it.</requirement>
+<script path="scripts/ai_generated_ratings_test.js">
+@@FILE scripts/ai_generated_ratings_test.js
+</script>
+
+Review this k6 script in this order and nothing else: 1 target host (is it one we own: localhost:3333 only?);
+2 shape (does the executor match the unit in the requirement: users = VU executor, a rate = arrival-rate with
+preAllocatedVUs); 3 realism (think time, unique data per iteration, login once per VU); 4 dynamic values (literal
+tokens, ids in paths or bodies); 5 pass/fail (thresholds on checks, failed requests and a percentile; would the run
+fail if it sent nothing at all?); 6 names (one name tag per route; do threshold selectors match a tag that is set?);
+7 APIs (anything not in k6 v2.4.0); 8 secrets (credentials in the file, in log lines, in __ENV).
+Output a table: # | finding | line | the run-time symptom that would prove it (which output line, which exit code) |
+minimal fix | changes behaviour (yes/no). Write "ok" for a step with no finding. No praise, no summary.

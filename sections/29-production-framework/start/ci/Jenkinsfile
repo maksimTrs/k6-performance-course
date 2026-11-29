@@ -1,0 +1,56 @@
+// The framework in Jenkins: the same commands as on a laptop and in GitHub
+// Actions, in a Docker agent that has Node and k6. Every run's records are
+// archived; the JUnit verdict and the HTML report appear on the build page.
+pipeline {
+    agent {
+        dockerfile {
+            dir 'sections/29-production-framework/final/ci'
+            filename 'agent.Dockerfile'
+            // The agent shares the machine's network, so it reaches SlowShop
+            // on localhost:8081 like the local environment file says.
+            args '--network host'
+        }
+    }
+    options {
+        timeout(time: 15, unit: 'MINUTES')
+        timestamps()
+    }
+    parameters {
+        string(name: 'RATE', defaultValue: '10', description: 'Journeys per second for the load run')
+    }
+    environment {
+        HOME = "${env.WORKSPACE}"
+        TARGET_ENV = 'local'
+    }
+    stages {
+        stage('Install') {
+            // A fresh results folder per build: the verdicts of earlier builds stay
+            // in their own build pages, never in this one.
+            steps { dir('sections/29-production-framework/final') { sh 'rm -rf results && npm ci --no-audit --no-fund' } }
+        }
+        stage('Type check and unit tests') {
+            steps { dir('sections/29-production-framework/final') { sh 'npm run typecheck && npm test' } }
+        }
+        stage('Smoke') {
+            steps { dir('sections/29-production-framework/final') { sh 'npm run smoke' } }
+        }
+        stage('Load gate') {
+            steps { dir('sections/29-production-framework/final') { sh "RATE=${params.RATE} npm run load" } }
+        }
+    }
+    post {
+        always {
+            dir('sections/29-production-framework/final') {
+                junit testResults: 'results/*/junit.xml', allowEmptyResults: true
+                archiveArtifacts artifacts: 'results/*/**', allowEmptyArchive: true
+                script {
+                    def last = sh(script: 'ls -1t results | grep -v gitkeep | head -1', returnStdout: true).trim()
+                    if (last) {
+                        publishHTML(target: [reportName: 'k6 report', reportDir: "results/${last}", reportFiles: 'report.html',
+                                             keepAll: true, alwaysLinkToLastBuild: true, allowMissing: true])
+                    }
+                }
+            }
+        }
+    }
+}

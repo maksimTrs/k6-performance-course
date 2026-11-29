@@ -1,0 +1,4 @@
+{
+  "slowshop": "src/suites/slowshop/scenario.ts",
+  "quickpizza": "src/suites/quickpizza/scenario.ts"
+}

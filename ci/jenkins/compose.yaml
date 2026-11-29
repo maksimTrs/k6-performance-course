@@ -1,0 +1,45 @@
+# Jenkins LTS for the k6 course, on http://localhost:8090
+#
+#   ./up.sh                  build + start (creates .env on first run)
+#   docker compose down      stop, keep jobs and build history
+#   docker compose down -v   stop and forget everything
+name: k6-jenkins
+
+services:
+  jenkins:
+    build: .
+    image: k6-course-jenkins:lts
+    restart: unless-stopped
+    ports:
+      # Jenkins listens on 8080 inside the container. 8090 on your machine,
+      # because 8080/8081 are used by the apps in this course.
+      - "8090:8080"
+    env_file: .env
+    volumes:
+      # Jobs, build history, credentials. A named volume survives `down`.
+      - jenkins_home:/var/jenkins_home
+      # The configuration as code, read at every start.
+      - ./casc:/casc:ro
+      # The course repository, read-only. Jobs clone it from file:///course.
+      - ../..:/course:ro
+      # The host's Docker daemon, for the "k6 in a Docker agent" lesson.
+      - /var/run/docker.sock:/var/run/docker.sock
+    # Lets the jenkins user talk to that socket without being root.
+    group_add:
+      - "${DOCKER_GID:-0}"
+    extra_hosts:
+      # Makes host.docker.internal work on Linux too (Docker Desktop has it built in).
+      - "host.docker.internal:host-gateway"
+
+  # A second copy of the app that plays the role of "staging" in the
+  # parameters lesson (20.6). Reachable from jobs as http://host.docker.internal:3340
+  staging-app:
+    image: ghcr.io/grafana/quickpizza-local:latest
+    restart: unless-stopped
+    ports:
+      - "3340:3333"
+    environment:
+      QUICKPIZZA_LOG_LEVEL: error
+
+volumes:
+  jenkins_home:

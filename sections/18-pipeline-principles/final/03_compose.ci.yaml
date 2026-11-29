@@ -1,0 +1,68 @@
+# Ephemeral test environments with Docker Compose in CI
+#
+# One file describes the whole test world: the app, a "is it ready" gate and k6.
+# It is started by 03_ephemeral_env.sh and it never touches a host port, so two
+# pipelines can run side by side on one machine without colliding.
+#
+#   docker compose -p ci-demo -f 03_compose.ci.yaml run --rm k6 run /repo/ci/tests/smoke.js
+#   docker compose -p ci-demo -f 03_compose.ci.yaml down --volumes
+
+# ---
+# The system under test. Pin the image in a real pipeline (a digest or a version tag),
+# so that a new upstream image cannot change your numbers overnight.
+# Note what is missing: no `ports:`. Containers in one compose project share a
+# private network and reach each other by service name: http://quickpizza:3333
+services:
+  quickpizza:
+    image: ghcr.io/grafana/quickpizza-local:latest
+    environment:
+      QUICKPIZZA_LOG_LEVEL: info
+
+  # ---
+  # The readiness gate. "Container started" is not "app ready".
+  # The usual tool is a healthcheck, but a healthcheck runs inside the container
+  # and this image has no shell and no curl. So a tiny curl container polls
+  # /ready from the outside and exits 0 the moment the app answers.
+  wait-for-app:
+    image: curlimages/curl:8.11.1
+    depends_on:
+      - quickpizza
+    command:
+      - sh
+      - -c
+      - |
+        for i in $$(seq 1 60); do
+          curl -sf -o /dev/null http://quickpizza:3333/ready && echo "ready after $${i}s" && exit 0
+          sleep 1
+        done
+        echo "app never became ready" >&2
+        exit 1
+
+  # ---
+  # k6 itself, as a container, pinned to the version the course uses.
+  # depends_on with service_completed_successfully means:
+  # do not start k6 until the gate above has exited with code 0.
+  k6:
+    image: grafana/k6:2.4.0
+    depends_on:
+      wait-for-app:
+        condition: service_completed_successfully
+
+    # ---
+    # The repo is mounted read-only. Results go to a second, writable mount.
+    # The image runs as user 12345, which cannot write into a folder owned by you,
+    # so the container takes your user id. HOST_UID/HOST_GID come from the script.
+    user: "${HOST_UID:-1000}:${HOST_GID:-1000}"
+    working_dir: /work
+    volumes:
+      - ${REPO_ROOT:-../../..}:/repo:ro
+      - ${RESULTS_DIR:-./results}:/work/results
+
+    # ---
+    # The script reads its target from BASE_URL. Inside the compose network
+    # that is the service name, never localhost.
+    environment:
+      BASE_URL: http://quickpizza:3333
+      RESULTS_DIR: results
+      INJECT_DELAY: ${INJECT_DELAY:-}
+      DURATION: ${DURATION:-15s}

@@ -1,0 +1,19 @@
+# kind cluster for the course. Create it with:
+#   kind create cluster --config k8s/kind-config.yaml
+# One control plane and two workers, so pods (app and k6 runners) really land on different nodes.
+kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+name: k6course
+nodes:
+  - role: control-plane
+    extraPortMappings:
+      # NodePort 30333 (QuickPizza in the cluster) -> host port 30333
+      - containerPort: 30333
+        hostPort: 30333
+        listenAddress: "0.0.0.0"
+      # NodePort 30081 (SlowShop in the cluster) -> host port 30081
+      - containerPort: 30081
+        hostPort: 30081
+        listenAddress: "0.0.0.0"
+  - role: worker
+  - role: worker

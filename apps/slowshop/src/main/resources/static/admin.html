@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><link rel="icon" href="data:,"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SlowShop: fault switches</title>
+  <link rel="stylesheet" href="/style.css"><script src="/app.js"></script>
+</head>
+<body>
+<main>
+  <h1>Fault switches</h1>
+  <p class="muted">Each switch calls <code>PUT /admin/faults/{name}</code>. Nothing restarts. All faults are off after a restart or a reset.</p>
+  <div class="panel" id="fault-list" data-testid="fault-list"></div>
+  <button class="secondary" id="reset-button">Reset data and clear all faults</button>
+  <span id="reset-message" class="muted"></span>
+</main>
+<script>
+  async function load() {
+    const [state, info] = await Promise.all([Shop.api('/admin/faults'), Shop.api('/admin/faults/info')]);
+    Shop.el('fault-list').innerHTML = Object.keys(state).map((name) => `
+      <div class="switch-row" data-fault="${name}">
+        <code>${name}</code>
+        <span class="badge ${state[name] ? 'on' : ''}">${state[name] ? 'ON' : 'off'}</span>
+        <button class="secondary toggle-fault" data-name="${name}" data-next="${!state[name]}">${state[name] ? 'Switch off' : 'Switch on'}</button>
+        <span class="muted">${Shop.esc(info[name])}</span>
+      </div>`).join('');
+    document.querySelectorAll('.toggle-fault').forEach((b) => b.addEventListener('click', async () => {
+      await Shop.api('/admin/faults/' + b.dataset.name, { method: 'PUT', body: JSON.stringify({ enabled: b.dataset.next === 'true' }) });
+      load();
+    }));
+  }
+  Shop.el('reset-button').addEventListener('click', async () => {
+    Shop.el('reset-message').textContent = 'Resetting';
+    const r = await Shop.api('/admin/reset', { method: 'POST' });
+    Shop.el('reset-message').textContent = 'Done in ' + r.seeded.tookMs + ' ms';
+    load();
+  });
+  load();
+</script>
+</body>
+</html>

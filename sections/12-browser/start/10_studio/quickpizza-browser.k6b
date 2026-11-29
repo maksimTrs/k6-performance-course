@@ -1,0 +1,170 @@
+{
+  "version": "1.0",
+  "actions": [
+    {
+      "id": "96425c3b-cf91-4800-b380-ff9abbab77a0",
+      "method": "page.goto",
+      "url": "http://localhost:3333/"
+    },
+    {
+      "id": "a7c45ff7-aa16-4847-aa7c-c2e857eebf27",
+      "locator": {
+        "current": "role",
+        "values": {
+          "css": {
+            "type": "css",
+            "selector": ".font-bold > a"
+          },
+          "role": {
+            "type": "role",
+            "role": "link",
+            "options": {
+              "name": "Login",
+              "exact": true
+            }
+          }
+        },
+        "type": "element"
+      },
+      "method": "locator.click",
+      "options": {
+        "waitForNavigation": true
+      }
+    },
+    {
+      "id": "1c88a85b-9d0e-46d3-9d17-98aec2a9137b",
+      "locator": {
+        "current": "role",
+        "values": {
+          "css": {
+            "type": "css",
+            "selector": "#username"
+          },
+          "role": {
+            "type": "role",
+            "role": "textbox",
+            "options": {
+              "name": "Username (hint: default)",
+              "exact": true
+            }
+          },
+          "label": {
+            "type": "label",
+            "label": "Username (hint: default)",
+            "options": {
+              "exact": true
+            }
+          }
+        },
+        "type": "element"
+      },
+      "method": "locator.fill",
+      "value": "default"
+    },
+    {
+      "id": "45d42625-4ce2-4477-93ae-4af64267e775",
+      "locator": {
+        "current": "label",
+        "values": {
+          "css": {
+            "type": "css",
+            "selector": "#password"
+          },
+          "label": {
+            "type": "label",
+            "label": "Password (hint: 12345678)",
+            "options": {
+              "exact": true
+            }
+          }
+        },
+        "type": "element"
+      },
+      "method": "locator.fill",
+      "value": "12345678"
+    },
+    {
+      "id": "4acb5513-dc03-4a81-b283-2762133ed59f",
+      "locator": {
+        "current": "role",
+        "values": {
+          "css": {
+            "type": "css",
+            "selector": "button"
+          },
+          "role": {
+            "type": "role",
+            "role": "button",
+            "options": {
+              "name": "Sign in",
+              "exact": true
+            }
+          }
+        },
+        "type": "element"
+      },
+      "method": "locator.click"
+    },
+    {
+      "id": "4c7ced9c-10a9-4ba2-8c10-f83df5f3a299",
+      "method": "page.goto",
+      "url": "http://localhost:3333/"
+    },
+    {
+      "id": "6908c00b-bb52-474d-9792-29d4ccff1c87",
+      "locator": {
+        "current": "role",
+        "values": {
+          "css": {
+            "type": "css",
+            "selector": ".text-white"
+          },
+          "role": {
+            "type": "role",
+            "role": "button",
+            "options": {
+              "name": "Pizza, Please!",
+              "exact": true
+            }
+          }
+        },
+        "type": "element"
+      },
+      "method": "locator.click"
+    },
+    {
+      "id": "bae8b40b-dffe-46a3-af7b-2f22b8a4a216",
+      "locator": {
+        "current": "role",
+        "values": {
+          "css": {
+            "type": "css",
+            "selector": "button:nth-of-type(2)"
+          },
+          "role": {
+            "type": "role",
+            "role": "button",
+            "options": {
+              "name": "Love it!",
+              "exact": true
+            }
+          }
+        },
+        "type": "element"
+      },
+      "method": "locator.click"
+    }
+  ],
+  "options": {
+    "loadProfile": {
+      "executor": "shared-iterations"
+    },
+    "thresholds": [],
+    "cloud": {
+      "loadZones": {
+        "distribution": "even",
+        "zones": []
+      }
+    }
+  }
+}

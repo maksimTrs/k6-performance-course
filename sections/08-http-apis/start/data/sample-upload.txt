@@ -1,0 +1,2 @@
+k6 course sample upload file.
+It is small on purpose: every VU keeps its own copy of an uploaded file in memory.

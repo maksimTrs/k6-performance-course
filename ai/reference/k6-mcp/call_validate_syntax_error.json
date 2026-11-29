@@ -1,0 +1,8 @@
+{
+  "content": [
+    {
+      "type": "text",
+      "text": "{\n  \"valid\": false,\n  \"exit_code\": 107,\n  \"stdout\": \"\",\n  \"stderr\": \"{\\\"level\\\":\\\"error\\\",\\\"msg\\\":\\\"could not initialize '/tmp/k6-run-1508536816.js': could not load JS test 'file:///tmp/k6-run-1508536816.js': file:///tmp/k6-run-1508536816.js: Line 11:1 Unexpected end of input\\\",\\\"time\\\":\\\"2026-11-18T18:51:22Z\\\"}\\n\",\n  \"error\": \"k6 validation failed with exit code 107\",\n  \"duration\": \"9.677063ms\",\n  \"summary\": {\n    \"status\": \"failed\",\n    \"description\": \"Script validation failed\",\n    \"issue_count\": 0,\n    \"severity\": \"low\",\n    \"ready_to_run\": false\n  },\n  \"recommendations\": [\n    \"Recommended testing workflow: validate \u2192 run (small load) \u2192 analyze \u2192 scale up\",\n    \"Use the 'search' tool for examples of advanced k6 patterns and configurations\"\n  ],\n  \"next_steps\": [\n    \"\u26a0 Fix validation errors before attempting to run the script\",\n    \"Critical issues must be resolved for successful execution\",\n    \"Fix the validation errors before running the script\",\n    \"Use the 'search' tool for k6 documentation and examples\",\n    \"Start with a simple script template if needed\"\n  ]\n}"
+    }
+  ]
+}

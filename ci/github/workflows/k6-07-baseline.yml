@@ -1,0 +1,130 @@
+# Baseline comparison in the pipeline
+#
+# A fixed threshold ("p95 under 500 ms") catches a disaster. It does not catch
+# 120 ms becoming 300 ms. For that, the pull request is compared with the last
+# good run on main.
+#
+#   push to main   -> run the test, store its summary as the new baseline
+#   pull request   -> run the test, fetch the baseline, compare, fail on a regression
+#
+# Lives in the repo as .github/workflows/k6-07-baseline.yml
+# Local check:  act pull_request -W .github/workflows/k6-07-baseline.yml --var QP_PORT=3341
+#               (red: add --var K6_INJECT_DELAY=0.8)
+
+# --- keep
+# Name, triggers and shared settings, as in the earlier workflows. Already there, not typed.
+name: k6 baseline comparison
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  QP_PORT: ${{ vars.QP_PORT || '3333' }}
+  BASE_URL: http://localhost:${{ vars.QP_PORT || '3333' }}
+  COMPOSE: docker compose -p k6-baseline-${{ github.run_id }} -f ci/github/compose.ci.yaml
+
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v7
+
+      - name: Install k6
+        uses: grafana/setup-k6-action@v1
+        with:
+          k6-version: '2.4.0'
+
+      - name: Start the app and wait for it
+        run: |
+          $COMPOSE up -d
+          ci/scripts/wait_for.sh "$BASE_URL/ready" 60
+          mkdir -p results baseline
+
+      # ---
+      # Run the test as usual. `continue-on-error` is NOT set: if the hard
+      # thresholds fail, the job stops here and there is nothing to compare.
+      # The baseline check is a second, finer gate behind the first one.
+      - name: Run the smoke test
+        uses: grafana/run-k6-action@v1
+        env:
+          INJECT_DELAY: ${{ vars.K6_INJECT_DELAY }}
+        with:
+          path: ci/tests/smoke.js
+          debug: true
+
+      # ---
+      # Fetch the baseline. We use the Actions cache as a small key-value store.
+      # The key below can never match exactly, on purpose. `restore-keys` then
+      # picks the NEWEST cache whose key starts with "k6-baseline-smoke-".
+      # A pull request may read caches written on its base branch, so this is
+      # "the latest summary from main".
+      - name: Fetch the baseline from main
+        if: github.event_name == 'pull_request'
+        uses: actions/cache/restore@v6
+        with:
+          path: baseline/summary.json
+          key: k6-baseline-smoke-none
+          restore-keys: |
+            k6-baseline-smoke-
+
+      # ---
+      # No baseline yet (a new repo, or the cache expired after seven days without use)?
+      # Fall back to the file committed in the repo, so the gate is never silently skipped.
+      # Note the weakness: the committed file was measured on another machine.
+      # A baseline is only fair when both runs used the same kind of machine.
+      - name: Fall back to the committed baseline
+        if: github.event_name == 'pull_request'
+        run: |
+          if [ ! -s baseline/summary.json ]; then
+            echo "no cached baseline, using ci/baselines/smoke.json"
+            cp ci/baselines/smoke.json baseline/summary.json
+          fi
+
+      # ---
+      # Compare. The script exits with 1 on a regression, and that fails the job.
+      # Two limits must BOTH be crossed: more than 20 percent slower and more than
+      # 20 ms slower. Percent alone flags 2 ms -> 3 ms as "50% slower", which is noise.
+      - name: Compare with the baseline
+        if: github.event_name == 'pull_request'
+        run: |
+          python3 ci/scripts/compare_baseline.py \
+            --baseline baseline/summary.json --current results/summary.json \
+            --max-regression 20 --min-abs-ms 20 --markdown results/compare.md
+
+      - name: Add the comparison to the run page
+        if: always() && github.event_name == 'pull_request'
+        run: cat results/compare.md >> "$GITHUB_STEP_SUMMARY" || true
+
+      # ---
+      # On main, a passing run becomes the new baseline.
+      # A cache key cannot be overwritten, so every commit writes its own key.
+      # This step is reached only when the test passed: a broken main never
+      # becomes the yardstick for the next pull request.
+      # Trap: a cache is found by its key AND by its path. Saving
+      # results/summary.json and restoring baseline/summary.json would never
+      # match. So the file is copied to the baseline path first, and both steps
+      # use that same path.
+      - name: Store the new baseline
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: cp results/summary.json baseline/summary.json
+
+      - name: Save the baseline in the cache
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: actions/cache/save@v6
+        with:
+          path: baseline/summary.json
+          key: k6-baseline-smoke-${{ github.sha }}
+
+      # --- keep
+      # Teardown, as in the smoke-test workflow: always stop the app. Already there, not typed.
+      - name: Stop the app
+        if: always()
+        run: $COMPOSE down --volumes --remove-orphans

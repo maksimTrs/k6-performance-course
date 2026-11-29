@@ -1,0 +1,9 @@
+Write a POSIX shell script run_k6.sh that runs `k6 run "$@"`, keeps the exit code even if the output is piped to a
+log file (set -o pipefail or PIPESTATUS), and maps the exit code to an outcome:
+0 pass; 99 thresholds failed (retry ONCE, report both attempts, fail if the retry also fails); 110 the script called
+exec.test.fail() (fail, no retry); 97 or 98 a Grafana Cloud run failed or was lost (fail, no retry); 100/101 setup or
+teardown timed out, 104 invalid configuration, 107 script exception, 108 exec.test.abort(), and any other non-zero code:
+fail, no retry, print "the test itself is broken". Print one line per attempt: attempt, exit code, meaning. Use k6 v2.4.0's documented exit
+codes; if you are unsure of one, say so instead of guessing.
+Then write a tiny test: three k6 scripts that end with exit 0, 99 and 107, and the expected wrapper output for each.
+Save everything under ci/ and run the three tests with the wrapper, and show me the output.

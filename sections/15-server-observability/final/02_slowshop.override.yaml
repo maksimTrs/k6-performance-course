@@ -1,0 +1,23 @@
+# Compose override that applies 02_otel_agent.env to SlowShop
+# Used by 02_instrument_slowshop.sh:
+#   docker compose -p slowshop -f apps/slowshop/docker-compose.yml -f 02_slowshop.override.yaml up -d app
+#
+# An override file changes a service without editing its compose file.
+# Here it adds environment variables and one extra jar. No rebuild.
+
+# ---
+# env_file injects every KEY=VALUE line of our file into the container.
+# The agent jars are already inside the SlowShop image; only the small
+# Pyroscope extension is mounted from the host, read-only.
+# The trap: relative paths in an override are NOT relative to the
+# override. Compose resolves them from the folder of the FIRST -f file,
+# which is apps/slowshop. Hence the long ../../ paths.
+# Second trap: a variable that SlowShop's own compose file already sets
+# under "environment:" wins over the same name in env_file. Check the
+# merged result with "docker compose ... config" before you trust it.
+services:
+  app:
+    env_file:
+      - ../../sections/15-server-observability/final/02_otel_agent.env
+    volumes:
+      - ../../sections/15-server-observability/final/agents/pyroscope-otel-javaagent-extension.jar:/opt/agents/pyroscope-otel-javaagent-extension.jar:ro

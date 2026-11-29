@@ -1,0 +1,10 @@
+#!/bin/sh
+# Runs before every `git commit`. Lints and formats ONLY the staged files of the framework,
+# then type-checks the project. A failing step stops the commit.
+# Install once with:  make hooks
+set -e
+top="$(git rev-parse --show-toplevel)"
+dir="$(git config --get k6framework.dir || echo .)"
+cd "$top/$dir"
+npx --no-install lint-staged
+npx --no-install tsc --noEmit

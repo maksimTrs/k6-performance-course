@@ -1,0 +1,6 @@
+# Pyroscope in one process, defaults, data in /data.
+server:
+  http_listen_port: 4040
+  log_level: warn
+analytics:
+  reporting_enabled: false

@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><link rel="icon" href="data:,"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SlowShop: checkout</title>
+  <link rel="stylesheet" href="/style.css"><script src="/app.js"></script>
+</head>
+<body>
+<main>
+  <h1>Checkout</h1>
+  <div class="panel" id="summary-panel">
+    <p>You are buying <strong id="item-count">0</strong> items for <strong id="order-total" data-testid="order-total"></strong>.</p>
+    <button id="place-order" data-testid="place-order">Place order</button>
+    <p class="error" id="order-error" role="alert"></p>
+  </div>
+  <div class="panel" id="confirmation" data-testid="confirmation" hidden>
+    <h2 class="ok">Order placed</h2>
+    <p>Order number <strong id="order-id" data-testid="order-id"></strong>, status <span id="order-status"></span>,
+       total <span id="confirmed-total"></span>.</p>
+    <p><a href="/orders.html">See your orders</a> or <a href="/">keep shopping</a>.</p>
+  </div>
+</main>
+<script>
+  Shop.api('/api/cart').then((cart) => {
+    Shop.el('item-count').textContent = cart.items.reduce((n, i) => n + i.qty, 0);
+    Shop.el('order-total').textContent = Shop.money(cart.total);
+    Shop.el('place-order').disabled = cart.items.length === 0;
+  });
+  Shop.el('place-order').addEventListener('click', async () => {
+    Shop.el('place-order').disabled = true;
+    try {
+      const order = await Shop.api('/api/orders', { method: 'POST', body: '{}' });
+      Shop.el('order-id').textContent = order.id;
+      Shop.el('order-status').textContent = order.status;
+      Shop.el('confirmed-total').textContent = Shop.money(order.total);
+      Shop.el('summary-panel').hidden = true;
+      Shop.el('confirmation').hidden = false;
+    } catch (err) {
+      Shop.el('order-error').textContent = err.message;
+      Shop.el('place-order').disabled = false;
+    }
+  });
+</script>
+</body>
+</html>

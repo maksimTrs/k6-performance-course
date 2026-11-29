@@ -1,0 +1,12 @@
+# One group per program name. {{.Comm}} is the short process name, so every
+# k6 process is added up into the group "k6", every JVM into "java".
+process_names:
+  - name: "{{.Comm}}"
+    comm:
+      - k6
+      - java
+      - postgres
+      - redis-server
+      - chrome
+      - quickpizza
+      - node

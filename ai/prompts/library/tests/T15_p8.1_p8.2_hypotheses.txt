@@ -1,0 +1,15 @@
+Symptom: in the candidate run (runs/candidate/pack.json, testid s24-candidate-192234), the k6 thresholds failed; read the pack for the per-route numbers and compare with runs/baseline/pack.json.
+Data sources: Prometheus (uid prometheus): app and outbound HTTP histograms, connection pool gauges; Loki (uid
+loki): app logs; Tempo (uid tempo): traces; Pyroscope (uid pyroscope): CPU profiles. Test window 2026-11-18T19:22:34Z to 2026-11-18T19:23:02Z.
+
+Part 1. Do not query anything and do not name a cause yet. List 3 to 5 hypotheses, most likely first. For each: what it says;
+the ONE query or observation that would REJECT it (exact PromQL / LogQL / TraceQL or the tool you would call, with the
+window); and the value you would expect if the hypothesis were true. Include at least one hypothesis that blames the
+test itself (load generator saturated, script changed, wrong target). Print this list before any tool call.
+
+Part 2. Run each kill-query with the Grafana tools over the window. Label each result E1, E2, ... and show
+the query you ran. At most 12 tool calls.
+Grade every hypothesis: REJECTED (cite the evidence id and value that rejects it), CONFIRMED (only with two different
+kinds of evidence, for example a metric AND a trace id, each cited), or OPEN (not enough evidence, or the query was not
+run: an unrun query never rejects anything). For a CONFIRMED one, give a trace id I can open. Do not propose a fix.
+Rules for using the Grafana tools: read-only; every query passes the window; Loki queries return at most 50 lines; discover metric and label names before querying; an empty result is "no data", never zero.

@@ -1,0 +1,8 @@
+[
+  {
+    "uri": "docs://k6/best_practices",
+    "name": "k6 best practices",
+    "description": "Provides a list of best practices for writing k6 scripts.",
+    "mimeType": "text/markdown"
+  }
+]

@@ -1,0 +1,13 @@
+# A second QuickPizza that PUSHES profiles, on port 3353
+# Run:   docker compose -p qp-profiled -f 09_quickpizza_profiled.compose.yaml up -d
+# Stop:  docker compose -p qp-profiled -f 09_quickpizza_profiled.compose.yaml down
+#
+# The QuickPizza on port 3333 runs bare. This copy is the same image with
+# five environment variables. It listens on 3353 so both can run at once.
+
+# ---
+# QuickPizza is written in Go and reads baggage itself: when profiling is
+# in "push" mode it puts every baggage entry that starts with "k6." on
+# the profiler's samples as a label. k6.scenario becomes k6_scenario.
+# That code is part of the app (the Pyroscope Go SDK has a ready-made
+# handler for it). Setting the endpoint is what switches push mode on.

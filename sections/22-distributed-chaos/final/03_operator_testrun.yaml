@@ -1,0 +1,46 @@
+# k6 Operator and the TestRun resource
+# Before:  bash k8s/operator-install.sh
+#          kubectl create configmap qp-load --from-file=k8s/scripts/qp-load.js
+# Run:     kubectl apply -f 03_operator_testrun.yaml
+# Watch:   kubectl get pods -l k6_cr=qp-smoke -w   (then: kubectl get testrun qp-smoke)
+# Result:  kubectl logs -l k6_cr=qp-smoke,runner=true --tail=40
+# Again:   kubectl delete -f 03_operator_testrun.yaml   (a TestRun runs once; delete it to re-run)
+
+# ---
+# A TestRun is a Kubernetes object, like a Deployment. We describe the test
+# we want and the operator creates the pods that run it.
+# The kind and apiVersion come from the CRD the Helm chart installed.
+apiVersion: k6.io/v1alpha1
+kind: TestRun
+metadata:
+  name: qp-smoke
+spec:
+  # ---
+  # parallelism = how many runner pods. Start with 1 so the result is
+  # the same as "k6 run" on your laptop. Next lesson we raise it.
+  parallelism: 1
+  # ---
+  # Where the script comes from. The simplest source is a ConfigMap made from
+  # the file. The common mistake: the name of the file INSIDE the ConfigMap
+  # must match "file" exactly, or the initializer pod fails with "not found".
+  script:
+    configMap:
+      name: qp-load
+      file: qp-load.js
+  # ---
+  # Extra arguments for "k6 run". Environment for the script goes in with -e,
+  # the same way as on the command line.
+  arguments: -e RATE=20 -e DURATION=20s --tag testid=qp-smoke
+  # ---
+  # The runner pod. Pin the image to the k6 version you test with on your
+  # machine; "latest" changes under you. Requests and limits matter: a runner
+  # without CPU is a slow load generator and gives wrong numbers.
+  runner:
+    image: grafana/k6:2.4.0
+    resources:
+      requests: { cpu: 500m, memory: 256Mi }
+      limits: { cpu: "1", memory: 512Mi }
+  # ---
+  # Keep the pods after the test so we can read their logs.
+  # With "cleanup: post" the operator deletes them as soon as the test ends.
+  # cleanup: post

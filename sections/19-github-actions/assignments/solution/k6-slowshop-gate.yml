@@ -1,0 +1,72 @@
+# Section 19 assignment - solution: .github/workflows/k6-slowshop-gate.yml
+name: k6 SlowShop performance gate
+
+on:
+  pull_request:
+    paths:
+      - 'apps/slowshop/**'
+  workflow_dispatch:
+
+concurrency:
+  group: k6-slowshop-gate-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  BASE_URL: http://localhost:8081
+
+jobs:
+  slowshop-gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v7
+
+      - name: Install k6
+        uses: grafana/setup-k6-action@v1
+        with:
+          k6-version: '2.4.0'
+
+      # SlowShop is built from source here, so the gate tests the code of the pull request.
+      - name: Start SlowShop
+        working-directory: apps/slowshop
+        run: docker compose up -d --build
+
+      # The first start seeds the database, so allow more time than for QuickPizza.
+      - name: Wait until SlowShop is healthy
+        run: |
+          ci/scripts/wait_for.sh "$BASE_URL/health" 300
+          mkdir -p results
+
+      - name: Run the gate
+        uses: grafana/run-k6-action@v1
+        env:
+          SHOP_PASSWORD: ${{ secrets.SHOP_PASSWORD }}
+        with:
+          path: sections/19-github-actions/assignments/solution/slowshop_gate.js
+          debug: true
+
+      - name: Upload the results
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: k6-slowshop-gate-${{ github.run_id }}
+          path: results/
+          retention-days: 14
+
+      - name: Add the table to the run page
+        if: always()
+        run: cat results/summary.md >> "$GITHUB_STEP_SUMMARY" || true
+
+      - name: Save the app log
+        if: always()
+        working-directory: apps/slowshop
+        run: docker compose logs --no-color app > ../../results/slowshop.log 2>&1 || true
+
+      - name: Stop SlowShop
+        if: always()
+        working-directory: apps/slowshop
+        run: docker compose down --volumes --remove-orphans

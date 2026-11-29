@@ -1,0 +1,14 @@
+<request>
+Write a load test for our SlowShop checkout.
+</request>
+
+<what_i_have>
+The OpenAPI file samples/slowshop-openapi.json. Nothing else.
+</what_i_have>
+
+Do not write any code or plan yet. First read everything in <what_i_have> (open the files). Do not ask anything the
+inputs already answer: instead, list what you learnt from them in one short block, citing the file and the part.
+Then list the questions you still need answered to do this well, numbered, most important first. Cover: what question the test must answer, the target host (it must be one I own), the endpoints
+and their bodies, how users log in, the load in units (users or requests per second), the pass and fail rules, the
+test data, and what must not happen (emails, payments). For each question, say what you would assume if I do not
+answer, and mark that assumption "ASSUMPTION". Stop after the list.

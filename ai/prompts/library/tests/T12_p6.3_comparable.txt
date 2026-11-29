@@ -1,0 +1,11 @@
+<baseline_meta>
+@@FILE runs/baseline/metadata.json
+</baseline_meta>
+<candidate_meta>
+@@FILE runs/candidate/metadata.json
+</candidate_meta>
+
+Do not compare any metric yet. List every field that differs between the two runs and say whether the difference makes
+a comparison of response times invalid, risky, or harmless, and why. Answer COMPARABLE: yes / no / only for these
+routes. If a field is missing in one run, treat it as a difference. Also list fields a good comparison needs that are
+missing from BOTH files.

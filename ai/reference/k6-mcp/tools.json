@@ -1,0 +1,157 @@
+[
+  {
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": true,
+      "idempotentHint": false,
+      "openWorldHint": true
+    },
+    "description": "Retrieves the full markdown content of a specific k6 documentation section. Use the slug from list_sections output (e.g., 'using-k6/scenarios', 'javascript-api/k6-http/request'). Returns the complete markdown content with frontmatter metadata. Supports multiple k6 versions - specify version parameter or defaults to latest. Use this when you need detailed documentation for a specific topic.",
+    "inputSchema": {
+      "properties": {
+        "slug": {
+          "description": "Section slug to retrieve (e.g., 'using-k6/scenarios', 'javascript-api/k6-http'). Get valid slugs from list_sections tool. Supports aliases.",
+          "type": "string"
+        },
+        "version": {
+          "description": "Optional: k6 version (e.g., 'v1.4.x', 'v0.57.x'). Defaults to latest. Use list_sections with version='all' to see available versions.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "slug"
+      ],
+      "type": "object"
+    },
+    "name": "get_documentation"
+  },
+  {
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": true,
+      "idempotentHint": false,
+      "openWorldHint": true
+    },
+    "description": "Get details about the mcp-k6 server, the local k6 binary, and k6 Cloud login status.",
+    "inputSchema": {
+      "properties": {},
+      "required": [],
+      "type": "object"
+    },
+    "name": "info"
+  },
+  {
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": true,
+      "idempotentHint": false,
+      "openWorldHint": true
+    },
+    "description": "Lists k6 documentation sections in a hierarchical tree structure. Use this to understand documentation organization and discover related topics. Navigate progressively: start at root, then use root_slug to expand branches. Returns compact metadata (no content) to minimize context usage. Use get_documentation to retrieve the full content for a specific section.",
+    "inputSchema": {
+      "properties": {
+        "category": {
+          "description": "Optional: Filter by top-level category (e.g., 'using-k6', 'javascript-api'). Use without this parameter to see all categories.",
+          "type": "string"
+        },
+        "depth": {
+          "description": "Optional: Depth of hierarchy to return (default: 1, max: 5). Depth counts how many levels of children are included in the tree.",
+          "type": "number"
+        },
+        "root_slug": {
+          "description": "Optional: List the contents under this slug (i.e., its children). Use the slug from a previous list_sections response.",
+          "type": "string"
+        },
+        "version": {
+          "description": "Optional: k6 version to list sections for (e.g., 'v1.4.x', 'v0.57.x'). Defaults to latest version. Use 'all' to see available versions.",
+          "type": "string"
+        }
+      },
+      "required": [],
+      "type": "object"
+    },
+    "name": "list_sections"
+  },
+  {
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": true,
+      "idempotentHint": false,
+      "openWorldHint": true
+    },
+    "description": "Run a k6 test script with configurable parameters. Returns execution results including stdout, stderr, exit code, and raw metrics from k6.",
+    "inputSchema": {
+      "properties": {
+        "duration": {
+          "description": "Test duration (max: '5m'). When omitted, script-defined options and k6 defaults are used. Examples: '30s', '2m', '5m'. Overridden by iterations if specified.",
+          "type": "string"
+        },
+        "iterations": {
+          "description": "Number of iterations per VU (overrides duration). Examples: 1 for single run, 100 for throughput test.",
+          "type": "number"
+        },
+        "script": {
+          "description": "The k6 script content to run (JavaScript/TypeScript). Should be a valid k6 script with proper imports and default function.",
+          "type": "string"
+        },
+        "vus": {
+          "description": "Number of virtual users. When omitted, script-defined options and k6 defaults are used. Examples: 1 for basic test, 10 for moderate load, 100 for stress test.",
+          "type": "number"
+        }
+      },
+      "required": [
+        "script"
+      ],
+      "type": "object"
+    },
+    "name": "run_script"
+  },
+  {
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": true,
+      "idempotentHint": false,
+      "openWorldHint": true
+    },
+    "description": "Search for k6 Cloud-related resources in the Grafana Terraform provider. Queries the installed provider schema and filters resources by name.",
+    "inputSchema": {
+      "properties": {
+        "root": {
+          "default": ".",
+          "description": "Root directory of the Terraform project (default: current directory).",
+          "type": "string"
+        },
+        "term": {
+          "default": "k6",
+          "description": "Search term to filter resources by name (default: 'k6'). Case-insensitive.",
+          "type": "string"
+        }
+      },
+      "required": [],
+      "type": "object"
+    },
+    "name": "search_terraform"
+  },
+  {
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": true,
+      "idempotentHint": false,
+      "openWorldHint": true
+    },
+    "description": "Validate a k6 script by running it with minimal configuration (1 VU, 1 iteration). Returns detailed validation results with syntax errors, runtime issues, and actionable recommendations for fixing problems.",
+    "inputSchema": {
+      "properties": {
+        "script": {
+          "description": "The k6 script content to validate (either JavaScript or TypeScript code). Example: 'import http from \"k6/http\"; export default function() { http.get(\"https://httpbin.org/get\"); }'",
+          "type": "string"
+        }
+      },
+      "required": [
+        "script"
+      ],
+      "type": "object"
+    },
+    "name": "validate_script"
+  }
+]

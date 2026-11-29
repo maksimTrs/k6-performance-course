@@ -1,0 +1,37 @@
+requests=394 (15.4/s) p95=103ms max=115ms errors=2.54%
+
+     █ browse
+
+       ✓ quotes: status 200
+
+     █ order
+
+       ✓ pizza: status 200
+       ✓ pizza: has a name
+
+     █ checkout
+
+       ✗ checkout: status 200
+        ↳  92% — ✓ 128 / ✗ 10
+
+   ✗ checks.........................: 98.08% ✓ 512       ✗ 10 
+     data_received..................: 194 kB 7.6 kB/s
+     data_sent......................: 47 kB  1.8 kB/s
+     group_duration.................: avg=55.57ms  min=361.44µs med=62.7ms   max=114.87ms p(90)=101.25ms p(95)=103.15ms
+     http_req_blocked...............: avg=5.75µs   min=1.42µs   med=2.7µs    max=452.73µs p(90)=4.34µs   p(95)=4.82µs  
+     http_req_connecting............: avg=1.76µs   min=0s       med=0s       max=381.59µs p(90)=0s       p(95)=0s      
+   ✓ http_req_duration..............: avg=54.06ms  min=211.33µs med=59.12ms  max=114.77ms p(90)=101.13ms p(95)=102.97ms
+       { expected_response:true }...: avg=55.46ms  min=291.88µs med=62.55ms  max=114.77ms p(90)=101.14ms p(95)=103.01ms
+     ✓ { name:checkout }............: avg=93.47ms  min=211.33µs med=100.66ms max=101.53ms p(90)=101.15ms p(95)=101.23ms
+     ✓ { name:pizza }...............: avg=65ms     min=14.5ms   med=62.55ms  max=114.77ms p(90)=106.22ms p(95)=107.97ms
+     ✓ { name:quotes }..............: avg=629.95µs min=291.88µs med=462.92µs max=12.54ms  p(90)=609.1µs  p(95)=812.3µs 
+   ✗ http_req_failed................: 2.53%  ✓ 10        ✗ 384
+     http_req_receiving.............: avg=43.88µs  min=15.42µs  med=42.86µs  max=203.01µs p(90)=56.17µs  p(95)=63.42µs 
+     http_req_sending...............: avg=11.85µs  min=4.78µs   med=11.18µs  max=67.12µs  p(90)=16.73µs  p(95)=20.18µs 
+     http_req_tls_handshaking.......: avg=0s       min=0s       med=0s       max=0s       p(90)=0s       p(95)=0s      
+     http_req_waiting...............: avg=54ms     min=173.83µs med=59.08ms  max=114.71ms p(90)=101.08ms p(95)=102.92ms
+     http_reqs......................: 394    15.362093/s
+     iteration_duration.............: avg=910.74ms min=642.92ms med=929.53ms max=1.2s     p(90)=1.09s    p(95)=1.11s   
+     iterations.....................: 128    4.990731/s
+     vus............................: 2      min=2       max=5
+     vus_max........................: 5      min=5       max=5

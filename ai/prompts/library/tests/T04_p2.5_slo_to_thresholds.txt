@@ -1,0 +1,20 @@
+<slos>
+| Journey / route | Statistic | Limit | Error rate |
+|---|---|---|---|
+| GET /api/products | p95 | 300 ms | < 0.5% |
+| GET /api/products/{id} | p95 | 300 ms | < 0.5% |
+| POST /api/orders | p95 | 800 ms | < 1% |
+| Whole test | checks passing | > 99% | |
+| Availability of the shop | 30-day availability | 99.9% | |
+</slos>
+<route_names>
+"GET /api/products", "GET /api/products/{id}", "POST /api/cart/items", "POST /api/orders"
+</route_names>
+
+Write a k6 (v2.4.0) `thresholds` object that implements the SLOs. Rules: use only numbers from <slos>;
+per-route limits use sub-metrics with the exact name tags from <route_names>, e.g.
+'http_req_duration{name:POST /api/orders}'; add `checks: ['rate>0.99']`-style rules only if an SLO asks for it and
+say so; browser vitals only as browser_web_vital_lcp, browser_web_vital_inp, browser_web_vital_cls.
+After the code, a table: threshold line | SLO row it implements. Then list the SLOs a single load test CANNOT verify
+(for example a 30-day availability target) and why. Do not add thresholds that no SLO asks for; suggest them
+separately under "extra safety rules you might want", unlabelled numbers not allowed.

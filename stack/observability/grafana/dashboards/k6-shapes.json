@@ -1,0 +1,313 @@
+{
+ "uid": "k6-shapes",
+ "title": "k6 load shapes",
+ "description": "The shape of the load of one k6 run, scenario by scenario. Pick the run with the testid variable.",
+ "tags": [
+  "k6-course",
+  "k6"
+ ],
+ "schemaVersion": 41,
+ "version": 1,
+ "editable": true,
+ "graphTooltip": 1,
+ "refresh": "5s",
+ "time": {
+  "from": "now-15m",
+  "to": "now"
+ },
+ "timepicker": {
+  "refresh_intervals": [
+   "5s",
+   "10s",
+   "30s",
+   "1m"
+  ]
+ },
+ "annotations": {
+  "list": [
+   {
+    "builtIn": 1,
+    "datasource": {
+     "type": "grafana",
+     "uid": "-- Grafana --"
+    },
+    "enable": true,
+    "hide": true,
+    "iconColor": "rgba(0, 211, 255, 1)",
+    "name": "Annotations & Alerts",
+    "type": "dashboard"
+   },
+   {
+    "datasource": {
+     "type": "grafana",
+     "uid": "-- Grafana --"
+    },
+    "enable": true,
+    "iconColor": "#F2CC0C",
+    "name": "k6 test runs",
+    "target": {
+     "type": "tags",
+     "tags": [
+      "k6"
+     ],
+     "matchAny": true,
+     "limit": 200
+    }
+   }
+  ]
+ },
+ "links": [
+  {
+   "title": "k6 course dashboards",
+   "type": "dashboards",
+   "tags": [
+    "k6-course"
+   ],
+   "asDropdown": true,
+   "icon": "external link"
+  }
+ ],
+ "templating": {
+  "list": [
+   {
+    "name": "testid",
+    "label": "Test run (testid)",
+    "type": "query",
+    "datasource": {
+     "type": "prometheus",
+     "uid": "prometheus"
+    },
+    "query": {
+     "query": "label_values(k6_vus, testid)",
+     "refId": "v"
+    },
+    "definition": "label_values(k6_vus, testid)",
+    "refresh": 2,
+    "sort": 2,
+    "multi": false,
+    "includeAll": false
+   },
+   {
+    "name": "scenario",
+    "label": "Scenario",
+    "type": "query",
+    "datasource": {
+     "type": "prometheus",
+     "uid": "prometheus"
+    },
+    "query": {
+     "query": "label_values(k6_iterations_total{testid=~\"$testid\"}, scenario)",
+     "refId": "v"
+    },
+    "definition": "label_values(k6_iterations_total{testid=~\"$testid\"}, scenario)",
+    "refresh": 2,
+    "sort": 1,
+    "multi": true,
+    "includeAll": true,
+    "allValue": ".*",
+    "current": {
+     "text": "All",
+     "value": "$__all"
+    }
+   }
+  ]
+ },
+ "panels": [
+  {
+   "type": "timeseries",
+   "title": "Requests per second, by scenario",
+   "description": "The request rate over time, one line per scenario, measured over a short 20 second window so the shape of each test stays visible.",
+   "id": 1,
+   "datasource": {
+    "type": "prometheus",
+    "uid": "prometheus"
+   },
+   "interval": "5s",
+   "gridPos": {
+    "x": 0,
+    "y": 0,
+    "w": 24,
+    "h": 9
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prometheus"
+     },
+     "expr": "sum by (scenario) (rate(k6_http_reqs_total{testid=~\"$testid\", scenario=~\"$scenario\"}[20s]))",
+     "legendFormat": "{{scenario}}",
+     "editorMode": "code",
+     "range": true,
+     "instant": false,
+     "interval": "5s"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "reqps",
+     "min": 0,
+     "custom": {
+      "drawStyle": "line",
+      "lineWidth": 2,
+      "fillOpacity": 12,
+      "showPoints": "never",
+      "spanNulls": false
+     }
+    },
+    "overrides": []
+   },
+   "options": {
+    "legend": {
+     "displayMode": "table",
+     "placement": "bottom",
+     "showLegend": true,
+     "calcs": [
+      "mean",
+      "max"
+     ]
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "desc"
+    }
+   }
+  },
+  {
+   "type": "timeseries",
+   "title": "Virtual users",
+   "description": "The number of virtual users k6 had running at each moment. For arrival-rate tests k6 adds users as it needs them.",
+   "id": 2,
+   "datasource": {
+    "type": "prometheus",
+    "uid": "prometheus"
+   },
+   "interval": "5s",
+   "gridPos": {
+    "x": 0,
+    "y": 9,
+    "w": 12,
+    "h": 8
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prometheus"
+     },
+     "expr": "max(max_over_time(k6_vus{testid=~\"$testid\"}[5s]))",
+     "legendFormat": "VUs",
+     "editorMode": "code",
+     "range": true,
+     "instant": false,
+     "interval": "5s"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "short",
+     "min": 0,
+     "custom": {
+      "drawStyle": "line",
+      "lineWidth": 2,
+      "fillOpacity": 12,
+      "showPoints": "never",
+      "spanNulls": false
+     }
+    },
+    "overrides": []
+   },
+   "options": {
+    "legend": {
+     "displayMode": "table",
+     "placement": "bottom",
+     "showLegend": true,
+     "calcs": [
+      "mean",
+      "max"
+     ]
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "desc"
+    }
+   }
+  },
+  {
+   "type": "timeseries",
+   "title": "Iterations per second, and dropped",
+   "description": "Iterations started per second, and iterations k6 could not start because no user was free.",
+   "id": 3,
+   "datasource": {
+    "type": "prometheus",
+    "uid": "prometheus"
+   },
+   "interval": "5s",
+   "gridPos": {
+    "x": 12,
+    "y": 9,
+    "w": 12,
+    "h": 8
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prometheus"
+     },
+     "expr": "sum by (scenario) (rate(k6_iterations_total{testid=~\"$testid\", scenario=~\"$scenario\"}[20s]))",
+     "legendFormat": "{{scenario}} iterations",
+     "editorMode": "code",
+     "range": true,
+     "instant": false,
+     "interval": "5s"
+    },
+    {
+     "refId": "B",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prometheus"
+     },
+     "expr": "sum by (scenario) (rate(k6_dropped_iterations_total{testid=~\"$testid\", scenario=~\"$scenario\"}[20s]))",
+     "legendFormat": "{{scenario}} dropped",
+     "editorMode": "code",
+     "range": true,
+     "instant": false,
+     "interval": "5s"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "ops",
+     "min": 0,
+     "custom": {
+      "drawStyle": "line",
+      "lineWidth": 2,
+      "fillOpacity": 12,
+      "showPoints": "never",
+      "spanNulls": false
+     }
+    },
+    "overrides": []
+   },
+   "options": {
+    "legend": {
+     "displayMode": "table",
+     "placement": "bottom",
+     "showLegend": true,
+     "calcs": [
+      "mean",
+      "max"
+     ]
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "desc"
+    }
+   }
+  }
+ ]
+}

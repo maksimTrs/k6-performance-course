@@ -1,0 +1,29 @@
+# Jenkins plugins for the k6 course, installed at image build time by jenkins-plugin-cli.
+# No version = the newest release that fits the Jenkins LTS in the base image.
+# The versions that were actually installed and tested are in plugins.lock.txt.
+
+# Configuration as code: the whole Jenkins setup lives in casc/jenkins.yaml
+configuration-as-code
+# Job DSL: the jobs themselves live in casc/jobs.groovy
+job-dsl
+
+# Pipeline (Jenkinsfile) and its stage view
+workflow-aggregator
+pipeline-stage-view
+# Git checkout
+git
+# `agent { docker { ... } }` in a Jenkinsfile
+docker-workflow
+
+# Reports: HTML page, JUnit results with trend, a custom trend plot
+htmlpublisher
+junit
+plot
+
+# Credentials in jobs
+credentials
+credentials-binding
+plain-credentials
+
+# Timestamps in the console log
+timestamper

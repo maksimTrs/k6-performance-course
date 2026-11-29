@@ -1,0 +1,51 @@
+# Local targets for Section 11 (other protocols). Ports 18200-18299, nothing else.
+#   docker compose -p protolab up -d --build      start everything
+#   docker compose -p protolab down -v             stop and delete the data
+# WebSockets use QuickPizza's own /ws endpoint (port 3333), so there is no ws server here.
+name: protolab
+
+services:
+  http-lab:            # GraphQL + signed requests (lessons 11.1, 11.9)
+    build: ./http-lab
+    ports: ["18201:18201"]
+    restart: unless-stopped
+
+  grpc-lab:            # gRPC: unary, streaming, reflection, error details (lessons 11.2, 11.3)
+    build: ./grpc-lab
+    ports: ["18210:18210"]
+    restart: unless-stopped
+
+  redis:               # lesson 11.6
+    image: redis:7
+    ports: ["18220:6379"]
+    restart: unless-stopped
+
+  postgres:            # lesson 11.6
+    image: postgres:16
+    environment:
+      POSTGRES_USER: lab
+      POSTGRES_PASSWORD: lab
+      POSTGRES_DB: lab
+    volumes:
+      - ./postgres/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    ports: ["18221:5432"]
+    restart: unless-stopped
+
+  kafka:               # lesson 11.6 and 11.8 (single node, KRaft, no ZooKeeper)
+    image: apache/kafka:4.1.0
+    environment:
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_LISTENERS: PLAINTEXT://:9092,CONTROLLER://:9093
+      # The address clients are told to use. It must be reachable from where k6 runs.
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://localhost:18222
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@localhost:9093
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
+      KAFKA_HEAP_OPTS: "-Xms256m -Xmx512m"
+    ports: ["18222:9092"]
+    restart: unless-stopped

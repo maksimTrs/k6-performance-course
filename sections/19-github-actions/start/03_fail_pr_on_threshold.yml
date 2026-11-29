@@ -1,0 +1,67 @@
+# Failing the pull request on a threshold
+#
+# The gate. The workflow runs on every pull request; a crossed threshold makes
+# k6 exit with code 99, the step fails, and the pull request shows a red check.
+#
+# Lives in the repo as .github/workflows/k6-03-pr-gate.yml
+# Local check (green):  act pull_request -W .github/workflows/k6-03-pr-gate.yml --var QP_PORT=3341
+# Local check (red):    add  --var K6_INJECT_DELAY=0.8
+
+# ---
+# Run on pull requests that touch code, not on docs-only changes.
+# `concurrency` cancels the older run when a new commit is pushed to the same
+# pull request. Two load tests against one environment at the same time would
+# slow each other down and both results would be wrong.
+
+
+# --- keep
+# Permissions and shared settings, as in the earlier workflows. Already there, not typed.
+permissions:
+  contents: read
+
+env:
+  QP_PORT: ${{ vars.QP_PORT || '3333' }}
+  BASE_URL: http://localhost:${{ vars.QP_PORT || '3333' }}
+  COMPOSE: docker compose -p k6-gate-${{ github.run_id }} -f ci/github/compose.ci.yaml
+
+jobs:
+  # ---
+  # The job name is what you later select under
+  # Settings > Branches > "Require status checks to pass".
+  # Until that box is ticked the check is red but the merge button still works.
+
+      # --- keep
+      # The usual first steps: get the code, install k6 (and start the app). Already there, not typed.
+      - name: Check out the repository
+        uses: actions/checkout@v7
+
+      - name: Install k6
+        uses: grafana/setup-k6-action@v1
+        with:
+          k6-version: '2.4.0'
+
+      - name: Start the app and wait for it
+        run: |
+          $COMPOSE up -d
+          ci/scripts/wait_for.sh "$BASE_URL/ready" 60
+          mkdir -p results
+
+      # ---
+      # The gate itself. There is no "if p95 > 500 then fail" in this file.
+      # The limits live in the script, next to the test they belong to:
+      #   thresholds: { http_req_duration: ['p(95)<500'], http_req_failed: ['rate<0.01'] }
+      # The workflow only has to run k6 and let its exit code through.
+      # INJECT_DELAY is our stand-in for "this commit made the app slow".
+
+
+      # ---
+      # Explain a red check in plain words, right on the run page.
+      # `if: failure()` runs only when an earlier step failed.
+      # $GITHUB_STEP_SUMMARY is a file; Markdown written to it shows on the run page.
+
+
+      # --- keep
+      # Teardown, as in the smoke-test workflow: always stop the app. Already there, not typed.
+      - name: Stop the app
+        if: always()
+        run: $COMPOSE down --volumes --remove-orphans

@@ -1,0 +1,27 @@
+# Runs on every push and pull request. It proves the framework is sound
+# without sending load: types, unit tests with fake phone lines, and every
+# profile of every suite built by k6. Real load runs happen in the
+# performance environment, started with the same runner (npm run load).
+name: performance-framework
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - uses: grafana/setup-k6-action@v1
+        with:
+          k6-version: '2.4.0'
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run profiles

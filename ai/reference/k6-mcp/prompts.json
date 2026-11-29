@@ -1,0 +1,22 @@
+[
+  {
+    "name": "convert_playwright_script",
+    "description": "Convert a Playwright script to its equivalent k6 script leveraging the browser module.",
+    "arguments": [
+      {
+        "name": "playwright_script",
+        "description": "The Playwright script to convert (JavaScript or TypeScript) into a k6 browser script. Accepts the script text, or a file reference prefixed with '@' (for example '@tests/login.spec.ts'). File references must point to a .js, .mjs, .cjs, .ts, .mts or .cts file inside the server's working directory; '~' expands to the home directory."
+      }
+    ]
+  },
+  {
+    "name": "generate_script",
+    "description": "Generate a k6 script based on the user's request.",
+    "arguments": [
+      {
+        "name": "description",
+        "description": "The description of the script to generate."
+      }
+    ]
+  }
+]

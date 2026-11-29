@@ -1,0 +1,58 @@
+# Start the app, smoke test, tear down
+#
+# The runner is an empty machine. This workflow builds the test world on it,
+# tests it, and removes it again, even when the test fails.
+#
+# Lives in the repo as .github/workflows/k6-02-smoke.yml
+# Local check:  act workflow_dispatch -W .github/workflows/k6-02-smoke.yml --var QP_PORT=3341
+
+# --- keep
+# Name, triggers and shared settings, as in the earlier workflows. Already there, not typed.
+name: k6 smoke test
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+# ---
+# Values every step needs, in one place.
+# QP_PORT is the host port of the app. It comes from a repository variable when
+# one is set, otherwise 3333. BASE_URL is what the k6 script reads with __ENV.
+
+      # --- keep
+      # The usual first steps: get the code, install k6 (and start the app). Already there, not typed.
+      - name: Check out the repository
+        uses: actions/checkout@v7
+
+      - name: Install k6
+        uses: grafana/setup-k6-action@v1
+        with:
+          k6-version: '2.4.0'
+
+      # ---
+      # Start the app in the background. Docker and Compose are already on the runner.
+      # `up -d` returns as soon as the container is CREATED, long before the app
+      # can answer. Testing at this point gives connection errors and a red build
+      # that has nothing to do with performance.
+
+
+      # ---
+      # So wait until the app says it is ready, with a limit.
+      # The script polls /ready once a second and fails the job after 60 seconds.
+
+
+      # ---
+      # Run the smoke test. `debug: true` prints the normal k6 output into the log.
+      # The script writes its report files into results/, and k6 does not create
+      # folders, so the folder is made first.
+
+
+      # ---
+      # Tear down. `if: always()` is the important part: without it a failed test
+      # skips every later step and the app log is never saved.
+      # On a GitHub-hosted runner the machine is thrown away anyway. On a
+      # self-hosted runner a missing teardown leaves the port taken for the next run.

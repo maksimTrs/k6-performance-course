@@ -1,0 +1,150 @@
+
+
+  █ THRESHOLDS 
+
+    checks
+    ✓ 'rate>0.99' rate=100.00%
+
+    http_req_duration
+    ✓ 'p(95)<400' p(95)=101.34ms
+
+      {name:checkout}
+      ✓ 'p(95)<250' p(95)=101.32ms
+
+      {name:pizza}
+      ✓ 'p(95)<300' p(95)=109.13ms
+
+      {name:quotes}
+      ✓ 'p(95)<100' p(95)=843.73µs
+
+    http_req_failed
+    ✓ 'rate<0.01' rate=0.00%
+
+
+  █ TOTAL RESULTS 
+
+    checks_total.......: 244     17.973039/s
+    checks_succeeded...: 100.00% 244 out of 244
+    checks_failed......: 0.00%   0 out of 244
+
+    ✓ quotes: status 200
+    ✓ pizza: status 200
+    ✓ pizza: has a name
+    ✓ checkout: status 200
+
+    HTTP
+    http_req_blocked...............: count=183 avg=7.18µs   med=2.61µs   p(90)=4.12µs   p(95)=5.27µs   p(99)=129.23µs max=293.65µs
+    http_req_connecting............: count=183 avg=2.15µs   med=0s       p(90)=0s       p(95)=0s       p(99)=76.48µs  max=95.58µs 
+    http_req_duration..............: count=183 avg=55.53ms  med=68.26ms  p(90)=101.18ms p(95)=101.34ms p(99)=109.65ms max=111.49ms
+      { expected_response:true }...: count=183 avg=55.53ms  med=68.26ms  p(90)=101.18ms p(95)=101.34ms p(99)=109.65ms max=111.49ms
+      { name:checkout }............: count=61  avg=100.84ms med=100.8ms  p(90)=101.22ms p(95)=101.32ms p(99)=101.37ms max=101.37ms
+      { name:pizza }...............: count=61  avg=65.09ms  med=68.26ms  p(90)=101.41ms p(95)=109.13ms p(99)=111.03ms max=111.49ms
+      { name:quotes }..............: count=61  avg=671.8µs  med=462.89µs p(90)=762.02µs p(95)=843.73µs p(99)=5.9ms    max=6.57ms  
+    http_req_failed................: 0.00% 0 out of 183
+    http_req_receiving.............: count=183 avg=38.18µs  med=36.67µs  p(90)=49.74µs  p(95)=56.32µs  p(99)=73.52µs  max=133.6µs 
+    http_req_sending...............: count=183 avg=14.23µs  med=9.4µs    p(90)=14.83µs  p(95)=23.78µs  p(99)=100.28µs max=402.92µs
+    http_req_tls_handshaking.......: count=183 avg=0s       med=0s       p(90)=0s       p(95)=0s       p(99)=0s       max=0s      
+    http_req_waiting...............: count=183 avg=55.48ms  med=68.22ms  p(90)=101.14ms p(95)=101.3ms  p(99)=109.59ms max=111.43ms
+    http_reqs......................: 183   13.479779/s
+
+    EXECUTION
+    iteration_duration.............: count=61  avg=923.83ms med=919.79ms p(90)=1.11s    p(95)=1.13s    p(99)=1.14s    max=1.14s   
+    iterations.....................: 61    4.49326/s
+    vus............................: 2     min=2        max=5
+    vus_max........................: 5     min=5        max=5
+
+    NETWORK
+    data_received..................: 92 kB 6.8 kB/s
+    data_sent......................: 22 kB 1.6 kB/s
+
+
+  █ SCENARIO: shoppers 
+
+    checks_total.......: 244     17.973039/s
+    checks_succeeded...: 100.00% 244 out of 244
+    checks_failed......: 0.00%   0 out of 244
+
+    ✓ quotes: status 200
+    ✓ pizza: status 200
+    ✓ pizza: has a name
+    ✓ checkout: status 200
+
+    HTTP
+    http_req_blocked...........: count=183 avg=7.18µs   med=2.61µs   p(90)=4.12µs   p(95)=5.27µs   p(99)=129.23µs max=293.65µs
+    http_req_connecting........: count=183 avg=2.15µs   med=0s       p(90)=0s       p(95)=0s       p(99)=76.48µs  max=95.58µs 
+    http_req_duration..........: count=183 avg=55.53ms  med=68.26ms  p(90)=101.18ms p(95)=101.34ms p(99)=109.65ms max=111.49ms
+    http_req_failed............: 0.00% 0 out of 183
+    http_req_receiving.........: count=183 avg=38.18µs  med=36.67µs  p(90)=49.74µs  p(95)=56.32µs  p(99)=73.52µs  max=133.6µs 
+    http_req_sending...........: count=183 avg=14.23µs  med=9.4µs    p(90)=14.83µs  p(95)=23.78µs  p(99)=100.28µs max=402.92µs
+    http_req_tls_handshaking...: count=183 avg=0s       med=0s       p(90)=0s       p(95)=0s       p(99)=0s       max=0s      
+    http_req_waiting...........: count=183 avg=55.48ms  med=68.22ms  p(90)=101.14ms p(95)=101.3ms  p(99)=109.59ms max=111.43ms
+    http_reqs..................: 183   13.479779/s
+
+    EXECUTION
+    iteration_duration.........: count=61  avg=923.83ms med=919.79ms p(90)=1.11s    p(95)=1.13s    p(99)=1.14s    max=1.14s   
+    iterations.................: 61    4.49326/s
+
+    NETWORK
+    data_received..............: 92 kB 6.8 kB/s
+    data_sent..................: 22 kB 1.6 kB/s
+
+    ↳ GROUP: browse 
+
+      checks_total.......: 61      4.49326/s
+      checks_succeeded...: 100.00% 61 out of 61
+      checks_failed......: 0.00%   0 out of 61
+
+      ✓ quotes: status 200
+
+      HTTP
+      http_req_blocked...........: count=61 avg=16.67µs  med=3.86µs   p(90)=6.05µs   p(95)=126.64µs p(99)=198.73µs max=293.65µs
+      http_req_connecting........: count=61 avg=6.47µs   med=0s       p(90)=0s       p(95)=73.7µs   p(99)=85.51µs  max=95.58µs 
+      http_req_duration..........: count=61 avg=671.8µs  med=462.89µs p(90)=762.02µs p(95)=843.73µs p(99)=5.9ms    max=6.57ms  
+      http_req_failed............: 0.00% 0 out of 61
+      http_req_receiving.........: count=61 avg=44.21µs  med=41.46µs  p(90)=56.99µs  p(95)=61.91µs  p(99)=112.85µs max=133.6µs 
+      http_req_sending...........: count=61 avg=14.85µs  med=9.6µs    p(90)=14.83µs  p(95)=19.54µs  p(99)=122.23µs max=257.1µs 
+      http_req_tls_handshaking...: count=61 avg=0s       med=0s       p(90)=0s       p(95)=0s       p(99)=0s       max=0s      
+      http_req_waiting...........: count=61 avg=612.74µs med=408.83µs p(90)=615.55µs p(95)=723.48µs p(99)=5.86ms   max=6.53ms  
+      http_reqs..................: 61    4.49326/s
+
+    ↳ GROUP: order 
+
+      checks_total.......: 122     8.986519/s
+      checks_succeeded...: 100.00% 122 out of 122
+      checks_failed......: 0.00%   0 out of 122
+
+      ✓ pizza: status 200
+      ✓ pizza: has a name
+
+      HTTP
+      http_req_blocked...........: count=61 avg=2.45µs  med=2.26µs  p(90)=3.02µs   p(95)=3.69µs   p(99)=4.69µs   max=5.28µs  
+      http_req_connecting........: count=61 avg=0s      med=0s      p(90)=0s       p(95)=0s       p(99)=0s       max=0s      
+      http_req_duration..........: count=61 avg=65.09ms med=68.26ms p(90)=101.41ms p(95)=109.13ms p(99)=111.03ms max=111.49ms
+      http_req_failed............: 0.00% 0 out of 61
+      http_req_receiving.........: count=61 avg=40.74µs med=40.1µs  p(90)=49.8µs   p(95)=55.37µs  p(99)=60.34µs  max=60.98µs 
+      http_req_sending...........: count=61 avg=20.17µs med=11.3µs  p(90)=23.78µs  p(95)=31.04µs  p(99)=200.68µs max=402.92µs
+      http_req_tls_handshaking...: count=61 avg=0s      med=0s      p(90)=0s       p(95)=0s       p(99)=0s       max=0s      
+      http_req_waiting...........: count=61 avg=65.03ms med=68.22ms p(90)=101.35ms p(95)=109.07ms p(99)=110.97ms max=111.43ms
+      http_reqs..................: 61    4.49326/s
+
+    ↳ GROUP: checkout 
+
+      checks_total.......: 61      4.49326/s
+      checks_succeeded...: 100.00% 61 out of 61
+      checks_failed......: 0.00%   0 out of 61
+
+      ✓ checkout: status 200
+
+      HTTP
+      http_req_blocked...........: count=61 avg=2.41µs   med=2.21µs   p(90)=3.09µs   p(95)=3.46µs   p(99)=4.4µs    max=5.52µs  
+      http_req_connecting........: count=61 avg=0s       med=0s       p(90)=0s       p(95)=0s       p(99)=0s       max=0s      
+      http_req_duration..........: count=61 avg=100.84ms med=100.8ms  p(90)=101.22ms p(95)=101.32ms p(99)=101.37ms max=101.37ms
+      http_req_failed............: 0.00% 0 out of 61
+      http_req_receiving.........: count=61 avg=29.61µs  med=28.06µs  p(90)=36.67µs  p(95)=41.22µs  p(99)=50.04µs  max=51.13µs 
+      http_req_sending...........: count=61 avg=7.67µs   med=6.91µs   p(90)=10.55µs  p(95)=10.93µs  p(99)=12.58µs  max=13.94µs 
+      http_req_tls_handshaking...: count=61 avg=0s       med=0s       p(90)=0s       p(95)=0s       p(99)=0s       max=0s      
+      http_req_waiting...........: count=61 avg=100.81ms med=100.76ms p(90)=101.19ms p(95)=101.29ms p(99)=101.33ms max=101.33ms
+      http_reqs..................: 61    4.49326/s
+
+
+

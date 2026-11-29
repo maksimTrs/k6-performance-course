@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><link rel="icon" href="data:,"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SlowShop: product</title>
+  <link rel="stylesheet" href="/style.css"><script src="/app.js"></script>
+</head>
+<body>
+<main>
+  <p><a href="/" id="back-link">Back to products</a></p>
+  <div class="panel">
+    <h1 id="product-name" data-testid="product-name">Loading</h1>
+    <p class="muted" id="product-meta"></p>
+    <p id="product-description"></p>
+    <p class="price" id="product-price" data-testid="product-price"></p>
+    <div class="toolbar">
+      <input id="qty-input" type="number" min="1" max="99" value="1" aria-label="Quantity" style="width:90px">
+      <button id="add-to-cart" data-testid="add-to-cart">Add to cart</button>
+      <a href="/cart.html" id="go-to-cart">Go to cart</a>
+    </div>
+    <p id="add-message" class="ok" role="status"></p>
+  </div>
+  <div class="panel">
+    <h2>Goes well with</h2>
+    <div class="grid" id="recommendations" data-testid="recommendations"><span class="muted">Loading</span></div>
+  </div>
+  <div class="panel">
+    <h2>Reviews</h2>
+    <ul id="review-list" data-testid="review-list"></ul>
+  </div>
+</main>
+<script>
+  const id = Shop.param('id') || 1;
+
+  Shop.api('/api/products/' + id).then((p) => {
+    document.title = 'SlowShop: ' + p.name;
+    Shop.el('product-name').textContent = p.name;
+    Shop.el('product-meta').textContent = p.category + ' · ' + p.stock + ' in stock · ' + (p.reviewCount || 0) + ' reviews';
+    Shop.el('product-description').textContent = p.description;
+    Shop.el('product-price').textContent = Shop.money(p.price);
+    Shop.el('review-list').innerHTML = (p.reviews || []).map((r) =>
+      `<li class="review">${r.rating} / 5: ${Shop.esc(r.text)}</li>`).join('') || '<li class="muted">No reviews yet</li>';
+  }).catch((e) => { Shop.el('product-name').textContent = 'Product not found'; });
+
+  // Loaded separately: when the supplier is slow, the page still shows the product first.
+  Shop.api('/api/products/' + id + '/recommendations').then((items) => {
+    Shop.el('recommendations').innerHTML = items.map((p) => `
+      <article class="card recommendation-card"><h2><a href="/product.html?id=${p.id}">${Shop.esc(p.name)}</a></h2>
+      <span class="price">${Shop.money(p.price)}</span></article>`).join('');
+  }).catch(() => { Shop.el('recommendations').innerHTML = '<span class="muted">No recommendations</span>'; });
+
+  Shop.el('add-to-cart').addEventListener('click', async () => {
+    await Shop.api('/api/cart/items', { method: 'POST', body: JSON.stringify({ productId: Number(id), qty: Number(Shop.el('qty-input').value) }) });
+    Shop.el('add-message').textContent = 'Added to cart';
+  });
+</script>
+</body>
+</html>

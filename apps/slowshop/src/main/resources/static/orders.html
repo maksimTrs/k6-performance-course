@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><link rel="icon" href="data:,"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SlowShop: orders</title>
+  <link rel="stylesheet" href="/style.css"><script src="/app.js"></script>
+</head>
+<body>
+<main>
+  <h1>Your orders</h1>
+  <table id="orders-table" data-testid="orders-table">
+    <thead><tr><th>Order</th><th>Date</th><th>Status</th><th class="num">Total</th></tr></thead>
+    <tbody id="order-rows"></tbody>
+  </table>
+  <p class="muted" id="order-count"></p>
+</main>
+<script>
+  Shop.api('/api/orders?page=1').then((data) => {
+    Shop.el('order-count').textContent = data.total + ' orders';
+    Shop.el('order-rows').innerHTML = data.items.map((o) => `
+      <tr class="order-row"><td>#${o.id}</td><td>${new Date(o.createdAt).toLocaleDateString()}</td>
+      <td>${Shop.esc(o.status)}</td><td class="num">${Shop.money(o.total)}</td></tr>`).join('');
+  });
+</script>
+</body>
+</html>

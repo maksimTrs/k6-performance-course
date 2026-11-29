@@ -1,0 +1,81 @@
+// The pizza order tracker: a small gRPC service with every kind of call.
+syntax = "proto3";
+
+package tracker.v1;
+
+option go_package = "grpclab/trackerpb";
+
+service Tracker {
+  // Unary: one request, one answer.
+  rpc PlaceOrder(PlaceOrderRequest) returns (Order);
+  rpc GetOrder(GetOrderRequest) returns (Order);
+
+  // Server streaming: one request, many answers (the status of an order as it changes).
+  rpc TrackOrder(GetOrderRequest) returns (stream StatusUpdate);
+
+  // Client streaming: many requests, one answer.
+  rpc UploadRatings(stream Rating) returns (RatingSummary);
+
+  // Bidirectional streaming: both sides send whenever they want.
+  rpc Chat(stream ChatMessage) returns (stream ChatMessage);
+}
+
+enum Status {
+  STATUS_UNSPECIFIED = 0;
+  RECEIVED = 1;
+  PREPARING = 2;
+  BAKING = 3;
+  OUT_FOR_DELIVERY = 4;
+  DELIVERED = 5;
+}
+
+message PlaceOrderRequest {
+  string customer = 1;
+  string pizza = 2;
+  int32 quantity = 3;
+}
+
+message GetOrderRequest {
+  string id = 1;
+  // TrackOrder only: milliseconds between two updates (default 200).
+  int32 interval_ms = 2;
+}
+
+message Order {
+  string id = 1;
+  string customer = 2;
+  string pizza = 3;
+  int32 quantity = 4;
+  Status status = 5;
+}
+
+message StatusUpdate {
+  string order_id = 1;
+  Status status = 2;
+  int32 step = 3;
+  int32 total_steps = 4;
+}
+
+message Rating {
+  string order_id = 1;
+  int32 stars = 2;
+}
+
+message RatingSummary {
+  int32 count = 1;
+  double average = 2;
+}
+
+message ChatMessage {
+  string from = 1;
+  string text = 2;
+  int64 sent_at_ms = 3;
+}
+
+// A custom error detail. The server attaches it to a FAILED_PRECONDITION error.
+// k6 can decode it because the script loads this proto file.
+message OrderProblem {
+  string order_id = 1;
+  string problem = 2;
+  repeated string suggestions = 3;
+}

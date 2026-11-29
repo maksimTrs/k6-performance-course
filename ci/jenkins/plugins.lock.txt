@@ -1,0 +1,17 @@
+# Versions of the plugins named in plugins.txt as installed and tested on
+# 2026-11-18 with jenkins/jenkins:lts-jdk21 (Jenkins 2.580.2).
+# 81 plugins were installed in total once dependencies are counted.
+# To rebuild exactly this set, use these lines as plugins.txt.
+configuration-as-code:2147.v8a_8d38668c72
+credentials:1514.vb_01eb_014e7d4
+credentials-binding:728.v902a_273b_8947
+docker-workflow:653.v2f2c08eff0ec
+git:5.11.0
+htmlpublisher:429
+job-dsl:3752.vb_199526b_20c3
+junit:1458.1460.vd53b_087eeb_2c
+pipeline-stage-view:2.41
+plain-credentials:199.v9f8e1f741799
+plot:698.v42408994b_b_b_a_
+timestamper:1.30
+workflow-aggregator:608.v67378e9d3db_1

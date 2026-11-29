@@ -1,0 +1,21 @@
+{
+  "service": "slowshop",
+  "release": "sale-candidate",
+  "business": {
+    "growth": 0.3,
+    "peak_hour_sessions": { "browse": 54000, "buy": 7200, "report": 1800 },
+    "spike_multiplier_browse": 3
+  },
+  "slos": [
+    { "id": "S1", "what": "Browsing is fast", "request": "GET /api/products", "p95_ms": 150 },
+    { "id": "S1", "what": "Browsing is fast", "request": "GET /api/products/:id", "p95_ms": 150 },
+    { "id": "S1", "what": "Browsing is fast", "request": "GET /api/products/:id/recommendations", "p95_ms": 150 },
+    { "id": "S2", "what": "Buying is fast enough", "request": "POST /api/orders", "p95_ms": 400 },
+    { "id": "S2", "what": "Buying is fast enough", "request": "GET /api/orders", "p95_ms": 25 },
+    { "id": "S3", "what": "The report does not hurt anybody", "request": "GET /api/reports/top-products", "p95_ms": 300, "p99_ms": 1500 }
+  ],
+  "error_rate_max": 0.005,
+  "checks_min": 0.995,
+  "dropped_iterations_share_max": 0.01,
+  "spike": { "error_rate_max": 0.02, "recovery_seconds": 60 }
+}

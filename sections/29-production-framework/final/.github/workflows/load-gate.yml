@@ -1,0 +1,45 @@
+# The performance gate: a smoke run, then a short load run, against SlowShop in
+# the performance environment. The job FAILS when the gate fails (k6 exit 99),
+# and the run folders (summary, manifest, verdict, HTML report, JUnit) are kept
+# as an artifact either way.
+# Locally with act, on the machine where SlowShop runs:
+#   act workflow_dispatch -W .github/workflows/load-gate.yml --network host --input rate=30 --artifact-server-path /tmp/artifacts
+name: performance-gate
+on:
+  workflow_dispatch:
+    inputs:
+      rate:
+        description: Journeys per second for the load run
+        default: '10'
+permissions:
+  contents: read
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      TARGET_ENV: local
+      # In a real repository this comes from the repository's secret store.
+      SLOWSHOP_PASSWORD: ${{ secrets.SLOWSHOP_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - uses: grafana/setup-k6-action@v1
+        with:
+          k6-version: '2.4.0'
+      - run: npm ci
+      - name: Smoke
+        run: npm run smoke
+      - name: Load gate
+        run: npm run load
+        env:
+          RATE: ${{ inputs.rate }}
+      - name: Keep the run records
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: performance-results
+          path: results/
+          retention-days: 14

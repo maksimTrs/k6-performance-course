@@ -1,0 +1,8 @@
+{
+  "content": [
+    {
+      "type": "text",
+      "text": "{\"version\":\"dev\",\"k6_version\":\"2.4.0\",\"logged_in\":false}"
+    }
+  ]
+}

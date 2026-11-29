@@ -1,0 +1,8 @@
+{
+  "name": "staging",
+  "baseUrl": "https://staging.quickpizza.example.test",
+  "vus": 20,
+  "duration": "5m",
+  "thinkTimeSeconds": 1,
+  "p95Ms": 400
+}

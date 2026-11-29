@@ -1,0 +1,21 @@
+time="2026-11-18T18:51:46Z" level=info msg="Automatic extension resolution is enabled. The current k6 binary doesn't satisfy all dependencies, it's required to provision a custom binary." deps="subcommand:explore"
+time="2026-11-18T18:51:46Z" level=info msg="Using cached k6 binary" artifact_id=41efe7a8d2ef139184160e7a1e0d167103bf10c9 deps="map[k6:v2.4.0 subcommand:explore:v1.2.2]" path=/home/ubuntu/.cache/k6/builds/41efe7a8d2ef139184160e7a1e0d167103bf10c9/k6
+MODULE                                      LATEST   TYPE  TIER  DESCRIPTION
+github.com/grafana/xk6-dns                  v1.2.2   js    off   DNS resolution and lookups in your tests
+github.com/grafana/xk6-faker                v0.5.5   js    off   Generate fake data in your tests
+github.com/grafana/xk6-icmp                 v0.3.5   js    off   ICMP protocol support for k6
+github.com/grafana/xk6-mqtt                 v0.3.4   js    off   MQTT protocol support for k6
+github.com/grafana/xk6-redis                v0.4.5   js    off   Extension for Redis database
+github.com/grafana/xk6-sql                  v1.2.4   js    off   Load-test SQL Servers
+github.com/grafana/xk6-sql-driver-mysql     v0.4.3   js    off   xk6-sql driver extension for MySQL database support
+github.com/grafana/xk6-sql-driver-postgres  v0.3.3   js    off   xk6-sql driver extension for Postgres database support
+github.com/grafana/xk6-ssh                  v0.2.5   js    off   Use SSH connections in your tests
+github.com/grafana/xk6-tcp                  v0.3.1   js    off   TCP protocol support for k6
+github.com/grafana/mcp-k6                   v0.7.0   sub   off   An MCP server for k6 for AI agents
+github.com/grafana/xk6-docs                 v0.0.12  sub   off   CLI k6 docs for AI agents and users
+github.com/grafana/xk6-subcommand-agent     v0.2.1   sub   off   Bootstrap an AI-assisted k6 testing workflow in any...
+github.com/grafana/xk6-subcommand-explore   v1.2.2   sub   off   Explore k6 extensions for Automatic Resolution
+github.com/grafana/xk6-subcommand-openapi   v0.1.0   sub   off   Convert OpenAPI specs into k6 client libs
+github.com/Dmitry-Fedotov-Dev/xk6-sip       v0.4.0   js    com   SIP/VoIP load and call-flow testing with scripted s...
+github.com/grafana/xk6-kubernetes           v0.12.3  js    com   A k6 extension for interacting with Kubernetes clus...
+github.com/phymbert/xk6-sse                 v0.2.0   js    com   Server Sent Event

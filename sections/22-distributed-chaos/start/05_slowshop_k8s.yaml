@@ -1,0 +1,115 @@
+# SlowShop on Kubernetes
+# Before:  bash k8s/load-images.sh          (copies slowshop:local + supplier into the kind nodes)
+# Run:     kubectl apply -f 05_slowshop_k8s.yaml
+#          kubectl rollout status deploy/slowshop --timeout=300s
+# Check:   curl -s http://localhost:30081/health ; curl -s http://localhost:30081/admin/faults
+# In-cluster address for k6 runners: http://slowshop.default.svc.cluster.local:8081
+
+# --- keep
+# The three things SlowShop needs: Postgres, Redis and the supplier stub.
+# One replica each, no persistent volume: this is a test cluster and the
+# app seeds its own data at start.
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: postgres }
+spec:
+  replicas: 1
+  selector: { matchLabels: { app: postgres } }
+  template:
+    metadata: { labels: { app: postgres } }
+    spec:
+      containers:
+        - name: postgres
+          image: postgres:16
+          args: ["-c", "shared_preload_libraries=pg_stat_statements", "-c", "max_connections=100"]
+          env:
+            - { name: POSTGRES_DB, value: slowshop }
+            - { name: POSTGRES_USER, value: slowshop }
+            - { name: POSTGRES_PASSWORD, value: slowshop }
+          ports: [{ containerPort: 5432 }]
+          readinessProbe:
+            exec: { command: ["pg_isready", "-U", "slowshop", "-d", "slowshop"] }
+            periodSeconds: 3
+---
+apiVersion: v1
+kind: Service
+metadata: { name: postgres }
+spec:
+  selector: { app: postgres }
+  ports: [{ port: 5432 }]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: redis }
+spec:
+  replicas: 1
+  selector: { matchLabels: { app: redis } }
+  template:
+    metadata: { labels: { app: redis } }
+    spec:
+      containers:
+        - { name: redis, image: "redis:7", ports: [{ containerPort: 6379 }] }
+---
+apiVersion: v1
+kind: Service
+metadata: { name: redis }
+spec:
+  selector: { app: redis }
+  ports: [{ port: 6379 }]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: supplier }
+spec:
+  replicas: 1
+  selector: { matchLabels: { app: supplier } }
+  template:
+    metadata: { labels: { app: supplier } }
+    spec:
+      # Real trap we hit: for every Service, Kubernetes puts variables like
+      # SUPPLIER_PORT=tcp://10.96.x.x:8082 into new pods. The stub reads
+      # SUPPLIER_PORT as a number and crashed with NumberFormatException.
+      # enableServiceLinks: false switches those old-style variables off.
+      enableServiceLinks: false
+      containers:
+        - name: supplier
+          image: slowshop-supplier:local
+          imagePullPolicy: Never
+          env: [{ name: JAVA_OPTS, value: "-Xmx128m" }]
+          ports: [{ containerPort: 8082 }]
+---
+apiVersion: v1
+kind: Service
+metadata: { name: supplier }
+spec:
+  selector: { app: supplier }
+  ports: [{ port: 8082 }]
+---
+# ---
+# The application itself. We built the image on this machine, it is in no
+# registry. imagePullPolicy: Never tells Kubernetes "do not try to download
+# it"; the image was copied into the nodes by k8s/load-images.sh.
+# Forget this and the pod sits in ErrImagePull.
+
+          # ---
+          # Same settings as docker compose, but the hosts are now Service
+          # names. Kubernetes DNS turns "postgres" into the Service address.
+          # A smaller data set, so a new pod is ready sooner.
+
+          # ---
+          # Requests and limits decide the test result more than anything
+          # else in this file. The request is what the scheduler reserves and
+          # what the autoscaler measures against. The limit is a hard cap:
+          # one CPU means this pod is throttled at one core, however big the
+          # node is. Always write the limits into your test report.
+
+          # ---
+          # A Java app needs time to start and to seed. The startup probe
+          # gives it up to 5 minutes. After that the readiness probe decides
+          # if the pod gets traffic. Without it, the Service sends requests
+          # to a pod that is still starting and your test begins with errors.
+
+# ---
+# The Service gives all SlowShop pods one stable name and spreads the
+# connections over them. NodePort 30081 is mapped to the host by the kind
+# config, so curl and k6 on the host can reach it too.

@@ -1,0 +1,91 @@
+# Capstone: the pipeline
+# Copy to .github/workflows/capstone-performance.yml in your own repository.
+# Local dry run of the same steps (what we run on camera):  bash capstone/run_pipeline_local.sh
+# Two jobs from one script: a smoke test on every pull request, the load profile every night.
+
+# ---
+# When it runs. Pull requests get the fast job. The schedule (02:00 UTC)
+# and the manual button get the slow one. A load test on every commit is
+# the common mistake: slow, noisy, and people learn to ignore it.
+name: capstone-performance
+on:
+  pull_request:
+    paths: ["sections/25-capstone/**", "capstone/**", "apps/slowshop/**"]
+  schedule:
+    - cron: "0 2 * * *"
+  workflow_dispatch:
+    inputs:
+      profile:
+        description: "smoke, short, load or spike"
+        default: "short"
+
+# --- keep
+# Setup that is not typed on camera.
+permissions:
+  contents: read
+concurrency:
+  # never two load tests against the same environment at the same time
+  group: capstone-performance-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  performance:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      # ---
+      # One variable picks the profile: smoke for pull requests, the chosen
+      # one for manual runs, load for the nightly schedule.
+      PROFILE: ${{ github.event_name == 'pull_request' && 'smoke' || github.event.inputs.profile || 'load' }}
+    steps:
+      - uses: actions/checkout@v4
+
+      # ---
+      # The system under test starts inside the job, from the same compose
+      # file we use locally. The test never points at a shared or public
+      # environment. --wait blocks until the health checks pass.
+      - name: Start SlowShop
+        run: docker compose -p slowshop -f apps/slowshop/docker-compose.yml up -d --build --wait --wait-timeout 600
+
+      # ---
+      # Install k6 with the official action, pinned to the version the
+      # scripts were written for. "latest" would change the tool under us.
+      - uses: grafana/setup-k6-action@v1
+        with:
+          k6-version: "2.4.0"
+
+      # ---
+      # The gate. k6 exits with 99 when a threshold fails and that fails the
+      # step. No "|| true", no "continue-on-error": a gate that cannot fail
+      # is decoration.
+      - name: Run the capstone test
+        working-directory: sections/25-capstone/final
+        run: |
+          mkdir -p ../../../capstone/results
+          k6 run -e PROFILE="$PROFILE" --tag testid="ci-${{ github.run_id }}" \
+            --summary-export ../../../capstone/results/ci-summary.json 04_thresholds_gate.js
+
+      # ---
+      # The report is built even when the gate failed (if: always), because
+      # a failed run is exactly when somebody needs the numbers.
+      # AI_PROVIDER=fake keeps the job offline and free of secrets.
+      - name: Build the report
+        if: always()
+        env:
+          AI_PROVIDER: fake
+        run: python3 sections/25-capstone/final/08_ai_report.py capstone/results/ci-summary.json > capstone/results/ci-report.md
+
+      # ---
+      # Keep the evidence. Artifacts are what you open three weeks later
+      # when somebody asks "since when is checkout slow".
+      - name: Keep results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: capstone-${{ env.PROFILE }}-${{ github.run_id }}
+          path: capstone/results/ci-*
+          retention-days: 30
+
+      - name: Stop SlowShop
+        if: always()
+        run: docker compose -p slowshop -f apps/slowshop/docker-compose.yml down -v

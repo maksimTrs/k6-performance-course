@@ -1,0 +1,9 @@
+# The eight SlowShop categories. Read-only: every virtual user may share them.
+home
+office
+outdoor
+kitchen
+audio
+fashion
+travel
+gadgets

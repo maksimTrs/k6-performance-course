@@ -1,0 +1,11 @@
+Question: p95 server-side duration per route of the service slowshop during the test, and p95 duration of its outbound calls per server address.
+Datasource: Prometheus, uid prometheus. Time window: 2026-11-18T19:22:34Z to 2026-11-18T19:23:02Z (UTC).
+First call list_prometheus_metric_names (filter with a regex like ".*duration.*")
+and list_prometheus_label_names / list_prometheus_label_values for the metric you pick. Show me what you found.
+
+Write the PromQL. Rules: use only metric and label names that were listed; say the metric type (counter, gauge,
+histogram) and the unit of the result; rate() only on counters and histogram buckets, with a range of at least four
+scrape intervals; for a percentile from classic buckets use histogram_quantile(0.95, sum by (le, <the grouping label>)
+(rate(..._bucket[...]))); never average percentiles. Explain each function in one line. If the metric you need does not
+exist, answer "missing metric" and say what would have to be instrumented. Then run it over the window (or tell me to)
+and show the result with its unit.

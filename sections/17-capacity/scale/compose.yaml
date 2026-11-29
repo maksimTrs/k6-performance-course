@@ -1,0 +1,62 @@
+# Capacity lab: the SAME SlowShop image, as one or two instances of ONE CPU each,
+# behind nginx. Own database, own ports, so it never touches the main SlowShop on 8081.
+#   docker compose -p capacity -f scale/compose.yaml up -d
+#   http://localhost:18091  -> nginx -> shop1            (one instance)
+#   http://localhost:18092  -> nginx -> shop1 + shop2    (two instances, round robin)
+#   docker compose -p capacity -f scale/compose.yaml down -v
+# Needs the images slowshop:local and slowshop-supplier:local (docker compose build in apps/slowshop).
+name: capacity
+
+x-shop: &shop
+  image: slowshop:local
+  environment: &shopenv
+    DB_URL: jdbc:postgresql://postgres:5432/slowshop
+    DB_USER: slowshop
+    DB_PASSWORD: slowshop
+    REDIS_HOST: redis
+    REDIS_PORT: "6379"
+    SUPPLIER_URL: http://supplier:8082
+    SEED_USERS: "5000"
+    SEED_ORDERS: "50000"
+    JAVA_OPTS: -Xms512m -Xmx512m -XX:+UseG1GC
+  # The whole point of the lab: each instance may use exactly one CPU core.
+  cpus: 1
+  healthcheck:
+    test: ["CMD-SHELL", "wget -qO- http://localhost:8081/health || exit 1"]
+    interval: 5s
+    timeout: 3s
+    retries: 60
+    start_period: 20s
+
+services:
+  postgres:
+    image: postgres:16
+    environment: { POSTGRES_DB: slowshop, POSTGRES_USER: slowshop, POSTGRES_PASSWORD: slowshop }
+    command: postgres -c max_connections=100 -c shared_buffers=256MB -c max_parallel_workers_per_gather=0
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U slowshop -d slowshop"]
+      interval: 3s
+      retries: 20
+  redis:
+    image: redis:7
+  supplier:
+    image: slowshop-supplier:local
+    environment: { JAVA_OPTS: -Xmx128m }
+  shop1:
+    <<: *shop
+    depends_on:
+      postgres: { condition: service_healthy }
+  shop2:
+    <<: *shop
+    # starts after shop1 is healthy, so only ONE instance seeds the empty database
+    depends_on:
+      shop1: { condition: service_healthy }
+  lb:
+    image: nginx:1.27-alpine
+    volumes:
+      - ./nginx.conf:/etc/nginx/nginx.conf:ro
+    ports:
+      - "18091:18091"
+      - "18092:18092"
+    depends_on:
+      shop2: { condition: service_healthy }

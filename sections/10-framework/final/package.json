@@ -1,0 +1,25 @@
+{
+  "name": "k6-framework-lessons",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Section 10 lesson files. k6 runs the .ts files directly. npm is only for editor types, the bundler and the linter.",
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "bundle": "node 06_bundling.mjs",
+    "lint": "eslint -c 07_eslint.config.mjs ."
+  },
+  "dependencies": {
+    "zod": "^3.24.1"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.17.0",
+    "@types/k6": "^1.4.0",
+    "esbuild": "^0.25.0",
+    "eslint": "^9.17.0",
+    "eslint-config-prettier": "^10.0.1",
+    "prettier": "^3.4.2",
+    "typescript": "^5.7.2",
+    "typescript-eslint": "^8.19.0"
+  }
+}

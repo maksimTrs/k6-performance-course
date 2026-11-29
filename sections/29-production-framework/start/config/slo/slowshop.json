@@ -1,0 +1,9 @@
+{
+  "httpFailureRate": 0.01,
+  "journeyFailureRate": 0.01,
+  "journeyP95Ms": 300,
+  "journeyP99Ms": 600,
+  "endpointP95Ms": 100,
+  "endpointP99Ms": 250,
+  "minimumSamples": 50
+}

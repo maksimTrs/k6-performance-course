@@ -1,0 +1,15 @@
+# The app under test for the GitHub Actions workflows.
+#
+#   docker compose -p k6ci -f ci/github/compose.ci.yaml up -d
+#   ci/scripts/wait_for.sh http://localhost:3333/ready 60
+#   docker compose -p k6ci -f ci/github/compose.ci.yaml down --volumes
+#
+# QP_PORT lets two runs share one machine (a self-hosted runner, or `act` on a
+# box where port 3333 is already taken). On a GitHub-hosted runner the default is fine.
+services:
+  quickpizza:
+    image: ghcr.io/grafana/quickpizza-local:latest
+    ports:
+      - "${QP_PORT:-3333}:3333"
+    environment:
+      QUICKPIZZA_LOG_LEVEL: info

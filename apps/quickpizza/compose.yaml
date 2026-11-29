@@ -1,0 +1,33 @@
+# QuickPizza for the k6 course.
+#
+#   docker compose up -d                      -> the normal app on http://localhost:3333
+#   docker compose --profile limited up -d    -> also a one-CPU copy on http://localhost:3343
+#
+# The "limited" copy exists for the stress and breakpoint lessons: a separate target that can be
+# overloaded and restarted without disturbing port 3333. Capped at one CPU it stops meeting its
+# targets at roughly 110 to 130 pizza requests per second, with the CPU at 100 % in docker stats
+# (measured on the course build box, 2026-11-18; more CPU did not raise that limit).
+name: quickpizza
+
+services:
+  quickpizza:
+    image: ghcr.io/grafana/quickpizza-local:latest
+    container_name: quickpizza
+    restart: unless-stopped
+    ports:
+      - "3333:3333"
+    environment:
+      # Log level: debug, info, warn, error. "error" keeps the log quiet under load.
+      QUICKPIZZA_LOG_LEVEL: ${QUICKPIZZA_LOG_LEVEL:-info}
+
+  quickpizza-limited:
+    image: ghcr.io/grafana/quickpizza-local:latest
+    container_name: quickpizza-limited
+    profiles: ["limited"]
+    restart: unless-stopped
+    ports:
+      - "3343:3333"
+    environment:
+      QUICKPIZZA_LOG_LEVEL: error
+    cpus: 1.0
+    mem_limit: 256m

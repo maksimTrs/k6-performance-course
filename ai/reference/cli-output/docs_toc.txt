@@ -1,0 +1,21 @@
+time="2026-11-18T18:51:47Z" level=info msg="Automatic extension resolution is enabled. The current k6 binary doesn't satisfy all dependencies, it's required to provision a custom binary." deps="subcommand:docs"
+time="2026-11-18T18:51:47Z" level=info msg="Using cached k6 binary" artifact_id=9e9a819357f136fa209c8997ffbfbc6ec937a461 deps="map[k6:v2.4.0 subcommand:docs:v0.0.12]" path=/home/ubuntu/.cache/k6/builds/9e9a819357f136fa209c8997ffbfbc6ec937a461/k6
+# k6 v2.4.x
+- cloud-rest-api
+- release-notes
+- set-up
+- get-started
+- using-k6
+- using-k6-browser
+- results-output
+- testing-guides
+- javascript-api
+- extensions
+- examples
+- reference
+- k6-studio
+- grafana-cloud-k6
+
+> Example: `k6 x docs <topic>`
+
+> AI agent? Run `k6 x docs skill` to install the k6 docs skill.

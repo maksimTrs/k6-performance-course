@@ -1,0 +1,100 @@
+# GitLab CI and others in ten minutes (bonus)
+#
+# The same pipeline ideas in GitLab's language. Copy this file to the root of a
+# GitLab project as `.gitlab-ci.yml`. If you know these five ideas you can read
+# any CI system: image, service, script, artifacts, rules.
+#
+# Checked with the official GitLab CI JSON schema:
+#   check-jsonschema --builtin-schema vendor.gitlab-ci 09_gitlab-ci.yml
+# Run locally with gitlab-ci-local (community tool, Docker; not GitLab itself):
+#   gitlab-ci-local --list ; gitlab-ci-local
+
+# ---
+# Stages run in order; jobs in the same stage run in parallel.
+# The variables are visible in every job. FF_NETWORK_PER_BUILD puts the job and
+# its services on one network, so the service is reachable by its alias.
+stages:
+  - verify
+  - test
+
+variables:
+  K6_VERSION: "2.4.0"
+  BASE_URL: http://quickpizza:3333
+  FF_NETWORK_PER_BUILD: "true"
+
+# ---
+# A hidden job (the name starts with a dot) is a template.
+# `image` is GitLab's version of the Docker agent: every job runs in a container.
+# The k6 image starts `k6` by default, and GitLab needs a shell, so the
+# entrypoint is cleared, the same trap as in Jenkins.
+.k6:
+  image:
+    name: grafana/k6:${K6_VERSION}
+    entrypoint: [""]
+  before_script:
+    - k6 version
+    - mkdir -p results
+
+# ---
+# Job 1: do the scripts still load? `k6 inspect` reads a script and prints its
+# options without sending traffic. Fast, needs no app.
+verify-scripts:
+  extends: .k6
+  stage: verify
+  script:
+    - k6 inspect ci/tests/smoke.js > /dev/null
+    - k6 inspect ci/tests/shop.js > /dev/null
+
+# ---
+# Job 2: the smoke gate on merge requests.
+# `services` starts the app next to the job, GitLab's version of
+# "docker compose up": no start step, no teardown step, no port to choose.
+# The job fails when k6 exits with 99, exactly like everywhere else.
+smoke:
+  extends: .k6
+  stage: test
+  services:
+    - name: ghcr.io/grafana/quickpizza-local:latest
+      alias: quickpizza
+  script:
+    - k6 run --quiet ci/tests/smoke.js
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+
+  # ---
+  # Keep the result files. `reports: junit` is special: GitLab reads the XML and
+  # shows each threshold as a test in the merge request, with pass or fail.
+  # `when: always` keeps the files of a failed job too.
+  artifacts:
+    when: always
+    expire_in: 14 days
+    paths:
+      - results/
+    reports:
+      junit: results/junit.xml
+
+# ---
+# Job 3: the nightly load test. It runs only when a pipeline SCHEDULE starts
+# it (CI/CD > Schedules in GitLab), never on a normal push.
+# A job-level `variables` block overrides the global one for this job only.
+nightly-load:
+  extends: .k6
+  stage: test
+  services:
+    - name: ghcr.io/grafana/quickpizza-local:latest
+      alias: quickpizza
+  variables:
+    TEST_TYPE: load
+  script:
+    - k6 run --quiet ci/tests/shop.js
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "schedule"
+  timeout: 30 minutes
+  artifacts:
+    when: always
+    expire_in: 90 days
+    paths:
+      - results/
+    reports:
+      junit: results/junit.xml

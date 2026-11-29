@@ -1,0 +1,8 @@
+Target: 15 iterations per 1 second for the journey "browse and buy" of SlowShop (ai/analysis/k6/shop_browse_buy.js).
+Measured iteration duration (from a smoke or average-load run, including think time): median 1.51 s,
+p95 1.89 s, from the iteration_duration line of our baseline run (10 VUs, 5.69 iterations per second).
+
+Compute, showing every step with units in a Python snippet I can run: busy VUs = rate x median iteration duration
+(Little's law); a preAllocatedVUs value with a stated margin and why; a maxVUs value based on the p95 duration;
+and how the numbers change if the server becomes 2 times slower. Then say what `dropped_iterations` above zero would
+mean in this test. Do not use any number I did not give you, except the margin, which you must label ASSUMPTION.

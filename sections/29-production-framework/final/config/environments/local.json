@@ -1,0 +1,15 @@
+{
+  "name": "local",
+  "production": false,
+  "apps": {
+    "slowshop": "http://localhost:8081",
+    "quickpizza": "http://localhost:3333"
+  },
+  "allowedOrigins": [
+    "http://localhost:8081",
+    "http://localhost:3333"
+  ],
+  "timeoutMs": 5000,
+  "maxRate": 100,
+  "maxVUs": 200
+}

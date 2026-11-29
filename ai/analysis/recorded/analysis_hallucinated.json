@@ -1,0 +1,75 @@
+{
+ "_note": "HAND-WRITTEN bad example for lesson 24.1, not produced by a model. Each finding after the first breaks one rule of the evidence check, and the verdict contradicts the thresholds. It shows what the validator catches.",
+ "reply": {
+  "verdict": "pass",
+  "summary": "The system handled the load well overall, with some latency on recommendations caused by database connection pool exhaustion.",
+  "findings": [
+   {
+    "id": "H1",
+    "severity": "critical",
+    "title": "Recommendations endpoint is slow (correct, kept)",
+    "claim": "GET /api/products/{id}/recommendations has a p95 of 2961.12 ms.",
+    "evidence": [
+     {
+      "ref": "metrics/http_req_duration{name:GET /api/products/{id}/recommendations}/p(95)",
+      "value": 2961.12
+     }
+    ],
+    "confidence": "high",
+    "next_step": "Trace it."
+   },
+   {
+    "id": "H2",
+    "severity": "critical",
+    "title": "Database connection pool exhausted (no evidence)",
+    "claim": "The HikariCP connection pool is exhausted under load, which causes the slow responses.",
+    "evidence": [],
+    "confidence": "high",
+    "next_step": "Increase the pool size."
+   },
+   {
+    "id": "H3",
+    "severity": "warning",
+    "title": "Pool wait time is high (metric does not exist in the pack)",
+    "claim": "Connections wait for a free pool slot.",
+    "evidence": [
+     {
+      "ref": "metrics/hikaricp_connections_pending/max",
+      "value": 14
+     }
+    ],
+    "confidence": "medium",
+    "next_step": "Check the pool."
+   },
+   {
+    "id": "H4",
+    "severity": "warning",
+    "title": "Order latency degraded (wrong value)",
+    "claim": "POST /api/orders p95 rose to 1200 ms.",
+    "evidence": [
+     {
+      "ref": "metrics/http_req_duration{name:POST /api/orders}/p(95)",
+      "value": 1200
+     }
+    ],
+    "confidence": "medium",
+    "next_step": "Profile checkout."
+   },
+   {
+    "id": "H5",
+    "severity": "warning",
+    "title": "Error rate increased (number never cited)",
+    "claim": "The error rate rose to 4.2 percent during the peak.",
+    "evidence": [
+     {
+      "ref": "metrics/http_req_failed/rate",
+      "value": 0
+     }
+    ],
+    "confidence": "medium",
+    "next_step": "Check the logs."
+   }
+  ],
+  "cannot_tell": []
+ }
+}

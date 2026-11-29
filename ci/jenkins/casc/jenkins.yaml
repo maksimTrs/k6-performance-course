@@ -1,0 +1,60 @@
+# Jenkins Configuration as Code (JCasC) for the k6 course.
+# Everything you would click in "Manage Jenkins" is written here instead,
+# so a new Jenkins comes up identical every time. Values like ${QP_USER}
+# are read from the container environment (ci/jenkins/.env).
+
+jenkins:
+  systemMessage: "k6 Performance Testing Masterclass - this Jenkins is configured as code (ci/jenkins/casc)."
+  # Two builds at once on the built-in node. Enough for the lessons.
+  numExecutors: 2
+  securityRealm:
+    local:
+      allowsSignup: false
+      users:
+        - id: "${JENKINS_ADMIN_ID}"
+          password: "${JENKINS_ADMIN_PASSWORD}"
+  authorizationStrategy:
+    # Logged-in users may do everything; visitors may look but not touch.
+    # Fine for a Jenkins on your own machine. Not for a shared server.
+    loggedInUsersCanDoAnything:
+      allowAnonymousRead: true
+  globalNodeProperties:
+    - envVars:
+        env:
+          # Global environment variables, visible in every job.
+          - key: LOCAL_BASE_URL
+            value: "${LOCAL_BASE_URL}"
+          - key: STAGING_BASE_URL
+            value: "${STAGING_BASE_URL}"
+          - key: K6_CLOUD_STACK_ID
+            value: "${K6_CLOUD_STACK_ID}"
+          - key: K6_CLOUD_PROJECT_ID
+            value: "${K6_CLOUD_PROJECT_ID:-}"
+
+credentials:
+  system:
+    domainCredentials:
+      - credentials:
+          # a user name + password pair.
+          - usernamePassword:
+              scope: GLOBAL
+              id: quickpizza-user
+              description: "QuickPizza test user"
+              username: "${QP_USER}"
+              password: "${QP_PASSWORD}"
+          # a single secret string.
+          - string:
+              scope: GLOBAL
+              id: k6-cloud-token
+              description: "Grafana Cloud k6 API token"
+              secret: "${K6_CLOUD_TOKEN}"
+
+unclassified:
+  location:
+    url: "http://localhost:8090/"
+  timestamper:
+    allPipelines: true
+
+# The jobs are created by a Job DSL script at start-up.
+jobs:
+  - file: /casc/jobs.groovy

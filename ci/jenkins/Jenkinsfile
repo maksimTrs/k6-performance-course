@@ -1,0 +1,109 @@
+// The complete k6 pipeline of the course: the whole Jenkins section in one file.
+//
+//   parameters      what to run and where
+//   Docker agent    k6 from a pinned image
+//   credentials     the test user from the store
+//   reports         HTML, JUnit trend, plot
+//   the gate        k6's exit code fails the build
+//
+// Job: k6-pipeline  (created by ci/jenkins/casc/jobs.groovy)
+
+pipeline {
+    // --- keep
+    // One workspace on the built-in node; single stages borrow a container.
+    agent any
+
+    options {
+        timeout(time: 30, unit: 'MINUTES')
+        disableConcurrentBuilds()
+        buildDiscarder(logRotator(numToKeepStr: '30'))
+        timestamps()
+    }
+
+    // --- keep
+    parameters {
+        choice(name: 'TEST_TYPE', choices: ['smoke', 'load', 'stress'], description: 'Which test shape to run')
+        choice(name: 'ENVIRONMENT', choices: ['local', 'staging'], description: 'Which copy of the app to test')
+        string(name: 'TIME_SCALE', defaultValue: '0.03', description: '1 = real durations, 0.03 = a quick demo')
+    }
+
+    // --- keep
+    environment {
+        TEST_TYPE = "${params.TEST_TYPE}"
+        TIME_SCALE = "${params.TIME_SCALE}"
+        TESTID = "${env.BUILD_TAG}"
+        K6_WEB_DASHBOARD = 'true'
+        K6_WEB_DASHBOARD_PORT = '-1'
+        K6_WEB_DASHBOARD_PERIOD = '1s'
+        K6_WEB_DASHBOARD_EXPORT = 'results/report.html'
+    }
+
+    stages {
+        // --- keep
+        stage('Pick the target') {
+            steps {
+                script {
+                    def targets = [local: env.LOCAL_BASE_URL, staging: env.STAGING_BASE_URL]
+                    env.BASE_URL = targets[params.ENVIRONMENT]
+                    if (!env.BASE_URL || env.BASE_URL == 'null') {
+                        error "No address configured for environment '${params.ENVIRONMENT}'"
+                    }
+                    currentBuild.displayName = "#${env.BUILD_NUMBER} ${params.TEST_TYPE} @ ${params.ENVIRONMENT}"
+                }
+                sh 'curl --silent --fail --max-time 5 --output /dev/null "$BASE_URL/ready"'
+                sh 'rm -rf results && mkdir -p results/login'
+            }
+        }
+
+        // --- keep
+        // A quick functional check with the stored test user, before any load.
+        stage('Login check') {
+            agent {
+                docker {
+                    image 'grafana/k6:2.4.0'
+                    args "--entrypoint='' --add-host=host.docker.internal:host-gateway"
+                    reuseNode true
+                }
+            }
+            environment {
+                QP = credentials('quickpizza-user')
+                K6_WEB_DASHBOARD = 'false'
+                RESULTS_DIR = 'results/login'
+            }
+            steps {
+                sh 'QP_USER="$QP_USR" QP_PASSWORD="$QP_PSW" k6 run --quiet ci/tests/login.js'
+            }
+        }
+
+        // --- keep
+        // The gate: exit code 99 fails this stage and the build.
+        stage('Performance test') {
+            agent {
+                docker {
+                    image 'grafana/k6:2.4.0'
+                    args "--entrypoint='' --add-host=host.docker.internal:host-gateway"
+                    reuseNode true
+                }
+            }
+            steps {
+                sh 'k6 version'
+                sh 'k6 run --quiet ci/tests/shop.js'
+            }
+        }
+    }
+
+    // --- keep
+    post {
+        always {
+            junit testResults: 'results/junit.xml', allowEmptyResults: true
+            publishHTML(target: [
+                reportName: 'k6 report', reportDir: 'results', reportFiles: 'report.html',
+                keepAll: true, alwaysLinkToLastBuild: true, allowMissing: true
+            ])
+            plot csvFileName: 'k6-pipeline-response-times.csv', group: 'k6', title: 'Response time per build',
+                 yaxis: 'milliseconds', style: 'line', numBuilds: '30',
+                 csvSeries: [[file: 'results/plot.csv', inclusionFlag: 'OFF', displayTableFlag: false, exclusionValues: '', url: '']]
+            archiveArtifacts artifacts: 'results/**', allowEmptyArchive: true
+        }
+    }
+}

@@ -1,0 +1,80 @@
+# Prometheus gets data in two ways in this stack:
+#   1. PUSH: k6 and SlowShop send OTLP to Alloy, Alloy forwards it to
+#      /api/v1/otlp here. Tempo pushes span metrics to /api/v1/write.
+#   2. PULL: the scrape jobs below (exporters, SlowShop's actuator, the stack).
+global:
+  scrape_interval: 10s
+  evaluation_interval: 10s
+  # Ask scrape targets for native histograms when they offer them.
+  scrape_native_histograms: true
+
+# How OTLP metrics become Prometheus series.
+otlp:
+  # Resource attributes that should become normal labels on every series.
+  # service.name / service.instance.id already become job / instance.
+  promote_resource_attributes:
+    - service.name
+    - service.namespace
+    - service.version
+    - deployment.environment.name
+    - host.name
+  # k6_http_req_duration (unit ms) is stored as k6_http_req_duration_milliseconds.
+  translation_strategy: UnderscoreEscapingWithSuffixes
+
+storage:
+  tsdb:
+    # k6 and Tempo push with small delays; accept samples up to 10 minutes late.
+    out_of_order_time_window: 10m
+  exemplars:
+    max_exemplars: 500000
+
+scrape_configs:
+  - job_name: prometheus
+    static_configs: [{ targets: ["localhost:9090"] }]
+
+  - job_name: node
+    static_configs:
+      - targets: ["host.docker.internal:9100"]
+        labels: { instance: buildbox }
+
+  - job_name: cadvisor
+    static_configs: [{ targets: ["cadvisor:8080"] }]
+
+  - job_name: process
+    static_configs:
+      - targets: ["process-exporter:9256"]
+        labels: { instance: buildbox }
+
+  - job_name: postgres
+    static_configs:
+      - targets: ["postgres-exporter:9187"]
+        labels: { instance: slowshop-db }
+
+  - job_name: redis
+    static_configs:
+      - targets: ["redis-exporter:9121"]
+        labels: { instance: slowshop-redis }
+
+  # SlowShop also exposes Micrometer metrics (Hikari pool, Tomcat threads).
+  # When SlowShop is down this target is simply red; nothing else is affected.
+  - job_name: slowshop-actuator
+    metrics_path: /actuator/prometheus
+    static_configs:
+      - targets: ["host.docker.internal:8081"]
+        labels: { instance: slowshop, service_name: slowshop }
+    # Optional extra copies of SlowShop: see prometheus/targets/README.md.
+    file_sd_configs:
+      - files: ["/etc/prometheus/targets/slowshop-*.json"]
+        refresh_interval: 30s
+
+  # The stack watching itself.
+  - job_name: alloy
+    static_configs: [{ targets: ["alloy:12345"] }]
+  - job_name: loki
+    static_configs: [{ targets: ["loki:3100"] }]
+  - job_name: tempo
+    static_configs: [{ targets: ["tempo:3200"] }]
+  - job_name: pyroscope
+    static_configs: [{ targets: ["pyroscope:4040"] }]
+  - job_name: grafana
+    static_configs: [{ targets: ["grafana:3000"] }]

@@ -1,0 +1,80 @@
+# Report as artifact and as a PR comment
+#
+# A red or green check is not enough. People want to see the numbers without
+# opening a log. Three places get them: an HTML report to download, the run
+# page, and one comment on the pull request that is updated on every push.
+#
+# Lives in the repo as .github/workflows/k6-04-report.yml
+# Local check:  act pull_request -W .github/workflows/k6-04-report.yml --var QP_PORT=3341 \
+#                   --artifact-server-path /tmp/artifacts
+#               (the comment step needs a real pull request and is skipped by act)
+#
+# VERIFY: not proven before the repo is on GitHub: (1) the upload with actions/upload-artifact@v7
+# (act 0.2.98 cannot receive v7 uploads; the same step passed with @v4), (2) the `gh pr comment` step.
+
+# --- keep
+# Name, triggers and shared settings, as in the earlier workflows. Already there, not typed.
+name: k6 report
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+env:
+  QP_PORT: ${{ vars.QP_PORT || '3333' }}
+  BASE_URL: http://localhost:${{ vars.QP_PORT || '3333' }}
+  COMPOSE: docker compose -p k6-report-${{ github.run_id }} -f ci/github/compose.ci.yaml
+
+# ---
+# Writing a comment needs more than read access.
+# pull-requests: write is the one extra permission, and only this workflow gets it.
+
+      # --- keep
+      # The usual first steps: get the code, install k6 (and start the app). Already there, not typed.
+      - name: Check out the repository
+        uses: actions/checkout@v7
+
+      - name: Install k6
+        uses: grafana/setup-k6-action@v1
+        with:
+          k6-version: '2.4.0'
+
+      - name: Start the app and wait for it
+        run: |
+          $COMPOSE up -d
+          ci/scripts/wait_for.sh "$BASE_URL/ready" 60
+          mkdir -p results
+
+      # ---
+      # Ask k6 for its HTML report. The web dashboard can export itself to one file
+      # at the end of the run. Three settings matter in CI:
+      #   PORT=-1     do not open the live dashboard port, nobody can reach it anyway
+      #   PERIOD=1s   aggregate every second; with the default 10 s a short smoke
+      #               test has too few points and k6 skips the report
+      #   EXPORT      where to write the file
+      # `id: k6` gives the step a name, so later steps can ask how it ended.
+
+
+      # ---
+      # Keep the files. An artifact is a zip attached to the run.
+      # `if: always()` because the report matters most when the test failed.
+      # Short retention: reports are large and nobody opens a two-month-old smoke report.
+
+
+      # ---
+      # Put the Markdown table on the run page. summary.md is written by the
+      # script's handleSummary(), so the table and the gate use the same numbers.
+
+
+      # ---
+      # One comment per pull request, updated in place.
+      # --edit-last changes our previous comment, --create-if-none writes the first one.
+      # Without that, every push adds another comment and the thread becomes unreadable.
+      # A pull request from a fork gets a read-only token, so the step is skipped there.
+
+
+      # --- keep
+      # Teardown, as in the smoke-test workflow: always stop the app. Already there, not typed.
+      - name: Stop the app
+        if: always()
+        run: $COMPOSE down --volumes --remove-orphans
