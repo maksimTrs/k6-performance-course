@@ -1,0 +1,28 @@
+{
+  "name": "reusable-k6-performance-framework",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "node --import tsx --test tests/*.test.ts",
+    "mock": "node tools/mock-api/server.mjs",
+    "smoke": "node tools/run.mjs smoke",
+    "load": "node tools/run.mjs load",
+    "stress": "node tools/run.mjs stress",
+    "spike": "node tools/run.mjs spike",
+    "soak": "node tools/run.mjs soak",
+    "verify": "node tools/verify.mjs",
+    "data:generate": "node tools/generate-data.mjs",
+    "verify:load": "node tools/verify-load.mjs"
+  },
+  "devDependencies": {
+    "@types/k6": "1.7.0",
+    "@types/node": "22.15.30",
+    "tsx": "4.20.6",
+    "typescript": "5.9.3"
+  }
+}

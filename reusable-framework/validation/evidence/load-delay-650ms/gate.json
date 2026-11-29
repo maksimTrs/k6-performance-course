@@ -1,0 +1,10 @@
+{
+  "k6ExitCode": 99,
+  "signal": null,
+  "issues": [
+    "http_req_duration{phase:measure,endpoint:get_order}: p(95)<500",
+    "http_req_duration{phase:measure,endpoint:create_order}: p(95)<500",
+    "http_req_duration{phase:measure,endpoint:search_catalog}: p(95)<500"
+  ],
+  "passed": false
+}

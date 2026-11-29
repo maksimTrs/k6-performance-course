@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "expectedGateMetrics": [
+    "http_req_failed{phase:measure,kind:api}",
+    "checks{phase:measure}",
+    "auth_failures{phase:measure}",
+    "harness_errors{phase:measure}",
+    "data_exhausted{phase:measure}",
+    "journey_started{phase:measure,journey:browse}",
+    "journey_completed{phase:measure,journey:browse}",
+    "journey_failed{phase:measure,journey:browse}",
+    "journey_started{phase:measure,journey:checkout}",
+    "journey_completed{phase:measure,journey:checkout}",
+    "journey_failed{phase:measure,journey:checkout}",
+    "http_reqs{phase:measure,endpoint:search_catalog}",
+    "http_reqs{phase:measure,endpoint:create_order}",
+    "http_reqs{phase:measure,endpoint:get_order}"
+  ],
+  "suite": "commerce",
+  "journeys": [
+    "browse",
+    "checkout"
+  ],
+  "runId": "verify-healthy-1795212078956",
+  "shardId": "local",
+  "target": "local",
+  "workload": "smoke",
+  "baseUrl": "http://127.0.0.1:3000",
+  "rate": 10,
+  "preallocatedVUsPerJourney": 20,
+  "recordedAt": "2026-11-20T22:01:19.156Z",
+  "frameworkVersion": "1.0.0",
+  "k6Baseline": "1.8.2"
+}

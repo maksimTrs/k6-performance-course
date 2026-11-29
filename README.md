@@ -19,7 +19,9 @@ and the output we got, so you can check yours).
 | `apps/quickpizza` | QuickPizza, the demo app used in the first half of the course |
 | `apps/slowshop` | SlowShop, the app with real bottlenecks for the bottleneck, capacity and capstone sections |
 | `stack/observability` | Prometheus, Grafana, Tempo and Loki in Docker Compose (Sections 14-16) |
-| `framework/` | The reusable TypeScript k6 framework (Sections 10 and 29) |
+| `framework/` | The TypeScript k6 framework built in Section 10 |
+| `reusable-framework/` | The production framework from Section 29, standalone, with its architecture, data, extending and observability docs |
+| `assignments/` | All 20 assignments with their instructions and worked solutions |
 | `ci/` | GitHub Actions and Jenkins pipelines (Sections 18-21) |
 | `k8s/` | kind cluster, k6 operator, HPA and chaos experiments (Section 22) |
 | `ai/` | Prompts, samples and checks for the AI sections (23, 24, 27) |

@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "expectedGateMetrics": [
+    "http_req_failed{phase:measure,kind:api}",
+    "checks{phase:measure}",
+    "auth_failures{phase:measure}",
+    "harness_errors{phase:measure}",
+    "data_exhausted{phase:measure}",
+    "dropped_iterations{phase:measure}",
+    "journey_started{phase:measure,journey:browse}",
+    "journey_completed{phase:measure,journey:browse}",
+    "journey_failed{phase:measure,journey:browse}",
+    "journey_duration{phase:measure,journey:browse}",
+    "journey_started{phase:measure,journey:checkout}",
+    "journey_completed{phase:measure,journey:checkout}",
+    "journey_failed{phase:measure,journey:checkout}",
+    "journey_duration{phase:measure,journey:checkout}",
+    "http_reqs{phase:measure,endpoint:search_catalog}",
+    "http_req_duration{phase:measure,endpoint:search_catalog}",
+    "http_reqs{phase:measure,endpoint:create_order}",
+    "http_req_duration{phase:measure,endpoint:create_order}",
+    "http_reqs{phase:measure,endpoint:get_order}",
+    "http_req_duration{phase:measure,endpoint:get_order}"
+  ],
+  "suite": "commerce",
+  "journeys": [
+    "browse",
+    "checkout"
+  ],
+  "runId": "verify-load-650-1795212139188",
+  "shardId": "local",
+  "target": "local",
+  "workload": "load",
+  "baseUrl": "http://127.0.0.1:3000",
+  "rate": 10,
+  "preallocatedVUsPerJourney": 20,
+  "recordedAt": "2026-11-20T22:03:05.729Z",
+  "frameworkVersion": "1.0.0",
+  "k6Baseline": "1.8.2"
+}

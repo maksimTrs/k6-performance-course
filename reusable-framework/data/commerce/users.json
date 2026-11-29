@@ -1,0 +1,402 @@
+[
+  {
+    "userId": "perf-user-0001",
+    "defaultSku": "sku-001"
+  },
+  {
+    "userId": "perf-user-0002",
+    "defaultSku": "sku-001"
+  },
+  {
+    "userId": "perf-user-0003",
+    "defaultSku": "sku-001"
+  },
+  {
+    "userId": "perf-user-0004",
+    "defaultSku": "sku-001"
+  },
+  {
+    "userId": "perf-user-0005",
+    "defaultSku": "sku-001"
+  },
+  {
+    "userId": "perf-user-0006",
+    "defaultSku": "sku-001"
+  },
+  {
+    "userId": "perf-user-0007",
+    "defaultSku": "sku-001"
+  },
+  {
+    "userId": "perf-user-0008",
+    "defaultSku": "sku-001"
+  },
+  {
+    "userId": "perf-user-0009",
+    "defaultSku": "sku-001"
+  },
+  {
+    "userId": "perf-user-0010",
+    "defaultSku": "sku-001"
+  },
+  {
+    "userId": "perf-user-0011",
+    "defaultSku": "sku-001"
+  },
+  {
+    "userId": "perf-user-0012",
+    "defaultSku": "sku-001"
+  },
+  {
+    "userId": "perf-user-0013",
+    "defaultSku": "sku-001"
+  },
+  {
+    "userId": "perf-user-0014",
+    "defaultSku": "sku-001"
+  },
+  {
+    "userId": "perf-user-0015",
+    "defaultSku": "sku-001"
+  },
+  {
+    "userId": "perf-user-0016",
+    "defaultSku": "sku-001"
+  },
+  {
+    "userId": "perf-user-0017",
+    "defaultSku": "sku-001"
+  },
+  {
+    "userId": "perf-user-0018",
+    "defaultSku": "sku-001"
+  },
+  {
+    "userId": "perf-user-0019",
+    "defaultSku": "sku-001"
+  },
+  {
+    "userId": "perf-user-0020",
+    "defaultSku": "sku-001"
+  },
+  {
+    "userId": "perf-user-0021",
+    "defaultSku": "sku-001"
+  },
+  {
+    "userId": "perf-user-0022",
+    "defaultSku": "sku-001"
+  },
+  {
+    "userId": "perf-user-0023",
+    "defaultSku": "sku-001"
+  },
+  {
+    "userId": "perf-user-0024",
+    "defaultSku": "sku-001"
+  },
+  {
+    "userId": "perf-user-0025",
+    "defaultSku": "sku-001"
+  },
+  {
+    "userId": "perf-user-0026",
+    "defaultSku": "sku-001"
+  },
+  {
+    "userId": "perf-user-0027",
+    "defaultSku": "sku-001"
+  },
+  {
+    "userId": "perf-user-0028",
+    "defaultSku": "sku-001"
+  },
+  {
+    "userId": "perf-user-0029",
+    "defaultSku": "sku-001"
+  },
+  {
+    "userId": "perf-user-0030",
+    "defaultSku": "sku-001"
+  },
+  {
+    "userId": "perf-user-0031",
+    "defaultSku": "sku-001"
+  },
+  {
+    "userId": "perf-user-0032",
+    "defaultSku": "sku-001"
+  },
+  {
+    "userId": "perf-user-0033",
+    "defaultSku": "sku-001"
+  },
+  {
+    "userId": "perf-user-0034",
+    "defaultSku": "sku-001"
+  },
+  {
+    "userId": "perf-user-0035",
+    "defaultSku": "sku-001"
+  },
+  {
+    "userId": "perf-user-0036",
+    "defaultSku": "sku-001"
+  },
+  {
+    "userId": "perf-user-0037",
+    "defaultSku": "sku-001"
+  },
+  {
+    "userId": "perf-user-0038",
+    "defaultSku": "sku-001"
+  },
+  {
+    "userId": "perf-user-0039",
+    "defaultSku": "sku-001"
+  },
+  {
+    "userId": "perf-user-0040",
+    "defaultSku": "sku-001"
+  },
+  {
+    "userId": "perf-user-0041",
+    "defaultSku": "sku-001"
+  },
+  {
+    "userId": "perf-user-0042",
+    "defaultSku": "sku-001"
+  },
+  {
+    "userId": "perf-user-0043",
+    "defaultSku": "sku-001"
+  },
+  {
+    "userId": "perf-user-0044",
+    "defaultSku": "sku-001"
+  },
+  {
+    "userId": "perf-user-0045",
+    "defaultSku": "sku-001"
+  },
+  {
+    "userId": "perf-user-0046",
+    "defaultSku": "sku-001"
+  },
+  {
+    "userId": "perf-user-0047",
+    "defaultSku": "sku-001"
+  },
+  {
+    "userId": "perf-user-0048",
+    "defaultSku": "sku-001"
+  },
+  {
+    "userId": "perf-user-0049",
+    "defaultSku": "sku-001"
+  },
+  {
+    "userId": "perf-user-0050",
+    "defaultSku": "sku-001"
+  },
+  {
+    "userId": "perf-user-0051",
+    "defaultSku": "sku-001"
+  },
+  {
+    "userId": "perf-user-0052",
+    "defaultSku": "sku-001"
+  },
+  {
+    "userId": "perf-user-0053",
+    "defaultSku": "sku-001"
+  },
+  {
+    "userId": "perf-user-0054",
+    "defaultSku": "sku-001"
+  },
+  {
+    "userId": "perf-user-0055",
+    "defaultSku": "sku-001"
+  },
+  {
+    "userId": "perf-user-0056",
+    "defaultSku": "sku-001"
+  },
+  {
+    "userId": "perf-user-0057",
+    "defaultSku": "sku-001"
+  },
+  {
+    "userId": "perf-user-0058",
+    "defaultSku": "sku-001"
+  },
+  {
+    "userId": "perf-user-0059",
+    "defaultSku": "sku-001"
+  },
+  {
+    "userId": "perf-user-0060",
+    "defaultSku": "sku-001"
+  },
+  {
+    "userId": "perf-user-0061",
+    "defaultSku": "sku-001"
+  },
+  {
+    "userId": "perf-user-0062",
+    "defaultSku": "sku-001"
+  },
+  {
+    "userId": "perf-user-0063",
+    "defaultSku": "sku-001"
+  },
+  {
+    "userId": "perf-user-0064",
+    "defaultSku": "sku-001"
+  },
+  {
+    "userId": "perf-user-0065",
+    "defaultSku": "sku-001"
+  },
+  {
+    "userId": "perf-user-0066",
+    "defaultSku": "sku-001"
+  },
+  {
+    "userId": "perf-user-0067",
+    "defaultSku": "sku-001"
+  },
+  {
+    "userId": "perf-user-0068",
+    "defaultSku": "sku-001"
+  },
+  {
+    "userId": "perf-user-0069",
+    "defaultSku": "sku-001"
+  },
+  {
+    "userId": "perf-user-0070",
+    "defaultSku": "sku-001"
+  },
+  {
+    "userId": "perf-user-0071",
+    "defaultSku": "sku-001"
+  },
+  {
+    "userId": "perf-user-0072",
+    "defaultSku": "sku-001"
+  },
+  {
+    "userId": "perf-user-0073",
+    "defaultSku": "sku-001"
+  },
+  {
+    "userId": "perf-user-0074",
+    "defaultSku": "sku-001"
+  },
+  {
+    "userId": "perf-user-0075",
+    "defaultSku": "sku-001"
+  },
+  {
+    "userId": "perf-user-0076",
+    "defaultSku": "sku-001"
+  },
+  {
+    "userId": "perf-user-0077",
+    "defaultSku": "sku-001"
+  },
+  {
+    "userId": "perf-user-0078",
+    "defaultSku": "sku-001"
+  },
+  {
+    "userId": "perf-user-0079",
+    "defaultSku": "sku-001"
+  },
+  {
+    "userId": "perf-user-0080",
+    "defaultSku": "sku-001"
+  },
+  {
+    "userId": "perf-user-0081",
+    "defaultSku": "sku-001"
+  },
+  {
+    "userId": "perf-user-0082",
+    "defaultSku": "sku-001"
+  },
+  {
+    "userId": "perf-user-0083",
+    "defaultSku": "sku-001"
+  },
+  {
+    "userId": "perf-user-0084",
+    "defaultSku": "sku-001"
+  },
+  {
+    "userId": "perf-user-0085",
+    "defaultSku": "sku-001"
+  },
+  {
+    "userId": "perf-user-0086",
+    "defaultSku": "sku-001"
+  },
+  {
+    "userId": "perf-user-0087",
+    "defaultSku": "sku-001"
+  },
+  {
+    "userId": "perf-user-0088",
+    "defaultSku": "sku-001"
+  },
+  {
+    "userId": "perf-user-0089",
+    "defaultSku": "sku-001"
+  },
+  {
+    "userId": "perf-user-0090",
+    "defaultSku": "sku-001"
+  },
+  {
+    "userId": "perf-user-0091",
+    "defaultSku": "sku-001"
+  },
+  {
+    "userId": "perf-user-0092",
+    "defaultSku": "sku-001"
+  },
+  {
+    "userId": "perf-user-0093",
+    "defaultSku": "sku-001"
+  },
+  {
+    "userId": "perf-user-0094",
+    "defaultSku": "sku-001"
+  },
+  {
+    "userId": "perf-user-0095",
+    "defaultSku": "sku-001"
+  },
+  {
+    "userId": "perf-user-0096",
+    "defaultSku": "sku-001"
+  },
+  {
+    "userId": "perf-user-0097",
+    "defaultSku": "sku-001"
+  },
+  {
+    "userId": "perf-user-0098",
+    "defaultSku": "sku-001"
+  },
+  {
+    "userId": "perf-user-0099",
+    "defaultSku": "sku-001"
+  },
+  {
+    "userId": "perf-user-0100",
+    "defaultSku": "sku-001"
+  }
+]

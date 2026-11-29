@@ -1,0 +1,12 @@
+{
+  "k6ExitCode": 99,
+  "signal": null,
+  "issues": [
+    "checks{phase:measure}: rate==1",
+    "journey_failed{phase:measure,journey:browse}: rate<0.01",
+    "http_req_failed{phase:measure,kind:api}: rate<0.01",
+    "journey_failed{phase:measure,journey:checkout}: rate<0.01",
+    "http_reqs{phase:measure,endpoint:get_order}: count>=3"
+  ],
+  "passed": false
+}

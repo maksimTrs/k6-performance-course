@@ -1,0 +1,86 @@
+{
+  "smoke": [
+    {
+      "mode": "healthy",
+      "expectedExit": 0,
+      "code": 0,
+      "signal": null,
+      "passed": true,
+      "stats": {
+        "token": 2,
+        "create": 4,
+        "read": 4,
+        "search": 4
+      }
+    },
+    {
+      "mode": "malformed",
+      "expectedExit": 99,
+      "code": 99,
+      "signal": null,
+      "passed": true,
+      "stats": {
+        "token": 2,
+        "create": 4,
+        "read": 0,
+        "search": 4
+      }
+    },
+    {
+      "mode": "auth-failure",
+      "expectedExit": 99,
+      "code": 99,
+      "signal": null,
+      "passed": true,
+      "stats": {
+        "token": 2,
+        "create": 0,
+        "read": 0,
+        "search": 0
+      }
+    },
+    {
+      "mode": "http-failure",
+      "expectedExit": 99,
+      "code": 99,
+      "signal": null,
+      "passed": true,
+      "stats": {
+        "token": 2,
+        "create": 0,
+        "read": 0,
+        "search": 0
+      }
+    }
+  ],
+  "load": [
+    {
+      "mode": "healthy",
+      "latency": 0,
+      "expectedExit": 0,
+      "code": 0,
+      "signal": null,
+      "passed": true,
+      "stats": {
+        "token": 360,
+        "create": 110,
+        "read": 110,
+        "search": 250
+      }
+    },
+    {
+      "mode": "healthy",
+      "latency": 650,
+      "expectedExit": 99,
+      "code": 99,
+      "signal": null,
+      "passed": true,
+      "stats": {
+        "token": 360,
+        "create": 110,
+        "read": 110,
+        "search": 250
+      }
+    }
+  ]
+}

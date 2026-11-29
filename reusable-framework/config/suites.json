@@ -1,0 +1,3 @@
+{
+  "commerce": "src/suites/commerce/scenario.ts"
+}

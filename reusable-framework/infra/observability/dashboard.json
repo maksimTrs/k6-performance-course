@@ -1,0 +1,197 @@
+{
+  "uid": "reusable-perf",
+  "title": "Reusable performance framework",
+  "schemaVersion": 40,
+  "version": 1,
+  "refresh": "5s",
+  "time": {
+    "from": "now-15m",
+    "to": "now"
+  },
+  "templating": {
+    "list": [
+      {
+        "name": "run",
+        "type": "query",
+        "datasource": {
+          "type": "prometheus",
+          "uid": "perf-prometheus"
+        },
+        "query": "label_values(k6_http_reqs_total,run_id)",
+        "refresh": 1,
+        "multi": false,
+        "includeAll": false
+      }
+    ]
+  },
+  "panels": [
+    {
+      "id": 1,
+      "type": "timeseries",
+      "title": "Started journeys / sec",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "perf-prometheus"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 0
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(rate(k6_journey_started_total{run_id=~\"$run\",phase=\"measure\"}[30s])) by (journey)",
+          "legendFormat": "{{journey}} {{endpoint}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ops"
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 2,
+      "type": "timeseries",
+      "title": "API requests / sec",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "perf-prometheus"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 0
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(rate(k6_http_reqs_total{run_id=~\"$run\",phase=\"measure\",kind=\"api\"}[30s])) by (endpoint)",
+          "legendFormat": "{{journey}} {{endpoint}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "reqps"
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 3,
+      "type": "timeseries",
+      "title": "API p95 (native histograms)",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "perf-prometheus"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "histogram_quantile(0.95, sum(rate(k6_http_req_duration_seconds{run_id=~\"$run\",phase=\"measure\",kind=\"api\"}[30s])) by (endpoint))",
+          "legendFormat": "{{journey}} {{endpoint}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s"
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 4,
+      "type": "timeseries",
+      "title": "Dropped iterations / sec",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "perf-prometheus"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(rate(k6_dropped_iterations_total{run_id=~\"$run\",phase=\"measure\"}[30s]))",
+          "legendFormat": "{{journey}} {{endpoint}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ops"
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 5,
+      "type": "timeseries",
+      "title": "Journey p99 (native histograms)",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "perf-prometheus"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 16
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "histogram_quantile(0.99, sum(rate(k6_journey_duration_seconds{run_id=~\"$run\",phase=\"measure\"}[30s])) by (journey))",
+          "legendFormat": "{{journey}} {{endpoint}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s"
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 6,
+      "type": "timeseries",
+      "title": "Auth failures / sec",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "perf-prometheus"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 16
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(rate(k6_auth_failures_total{run_id=~\"$run\"}[30s]))",
+          "legendFormat": "{{journey}} {{endpoint}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ops"
+        },
+        "overrides": []
+      }
+    }
+  ]
+}

@@ -1,0 +1,5 @@
+# One search term per line. Blank lines and comments are ignored.
+laptop
+keyboard
+monitor
+headphones

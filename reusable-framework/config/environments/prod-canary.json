@@ -1,0 +1,15 @@
+{
+  "name": "prod-canary",
+  "baseUrl": "https://api.example.com",
+  "tokenUrl": "https://identity.example.com/oauth/token",
+  "allowedOrigins": [
+    "https://api.example.com",
+    "https://identity.example.com"
+  ],
+  "production": true,
+  "timeoutMs": 5000,
+  "clientId": "performance-test-client",
+  "authMode": "oauth2",
+  "maxRate": 2,
+  "maxVUs": 4
+}
