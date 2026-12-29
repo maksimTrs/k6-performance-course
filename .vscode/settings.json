@@ -1,5 +1,5 @@
 {
   "terminal.integrated.env.windows": {
-    "PATH": "${workspaceFolder}\\.tools;${env:PATH}"
+    "PATH": "${env:PATH};${workspaceFolder}\\.tools"
   }
 }
