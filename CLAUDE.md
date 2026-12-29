@@ -66,6 +66,21 @@ k6 стоит только в этом проекте: `.tools/k6.exe` (в `.git
 и так видно из кода, временные детали. Файл должен оставаться коротким: если пункт устарел,
 замени или удали его, а не дописывай рядом новый.
 
+## Где что искать
+
+**Правило для Claude:** сначала открой карту из этого списка, а поиск по ключевым словам (grep) запускай, только если она не помогла.
+
+- Какая папка за что отвечает → таблица в [README.md](README.md).
+- Какой файл к какому уроку → `sections/NN-тема/LESSONS.md`; команды и вывод автора → `RUNLOG.md` рядом.
+- Домашки → [assignments/README.md](assignments/README.md).
+- Приложения, стек, CI, AI-материалы → `README.md` внутри `apps/*`, `stack/observability`, `ci`, `ai`, `framework`, `capstone`
+  (в `k8s/` его нет, см. урок 22).
+- Production-фреймворк → `reusable-framework/FILE_MAP.md` (назначение каждого файла) и `ARCHITECTURE.md`.
+
+**Номера секций в Udemy и папок не совпадают:** `04a` = секция 4, папки `04`–`27` = номер + 1
+(`05-test-types` = секция 6), `29` = 29. README и `LESSONS.md` обычно используют номера папок,
+`assignments/README.md` и `ai/prompts/lessons/` — номера Udemy.
+
 ## Структура и решения автора (без спойлеров)
 
 Папка — клон репозитория курса `github.com/maksimTrs/k6-performance-course` (ветка `main`).
@@ -74,7 +89,7 @@ k6 стоит только в этом проекте: `.tools/k6.exe` (в `.git
 
 Готовые решения автора скрыты через **git sparse-checkout**: файлы есть в репозитории, но не выложены в папку,
 поэтому `git status` чистый. Сделали так, чтобы сначала решать самому, а не подглядывать.
-Скрыто: `sections/*/final/` и `sections/*/assignments/**/solution.*`.
+Скрыто: `sections/*/final/`, а в `sections/*/assignments/` всё с решениями: `solution.*`, `solution_*`, `*_solution.*`, папки `solution/`.
 
 - Посмотреть, что скрыто: `git sparse-checkout list`.
 - Сравнить с решением автора, не возвращая файлы в папку: `git show HEAD:sections/07-metrics-thresholds/final/03_thresholds_pass_fail.js`.
@@ -84,11 +99,12 @@ k6 стоит только в этом проекте: `.tools/k6.exe` (в `.git
 - Скрипты, которые без `final/` своего урока падают: `16-bottleneck-lab/run_lab.sh`, `run_all.sh`;
   `14-grafana-metrics/verify.sh`, `15-server-observability/verify.sh`; `11-protocols/Makefile` (xk6);
   `29-production-framework/stage.sh`; `capstone/run_capstone.sh`, `run_pipeline_local.sh` (нужен `25-capstone/final`).
-  Дойдя до такого урока, возвращаем `final/` только для него. В `start/*.py` урока 24 `final/` есть только
+  `ai/verify_sections_23_24.sh` и `15-server-observability/verify.sh` зовут ещё и `assignments/solution/` (уроки 23, 24 и 15).
+  Дойдя до такого урока, возвращаем нужные папки только для него. В `start/*.py` урока 24 `final/` есть только
   в комментариях с примером запуска: запускаем из `start/`.
 - Режим `--no-cone` в git помечен как deprecated, но работает; в cone-режиме исключить `final/` во всех уроках нельзя.
 
-**Правило для Claude:** не читай `final/`, `solution.*` и разделы `## Solution` в `assignments/*.md`
+**Правило для Claude:** не читай `final/`, файлы и папки с решениями (`*solution*`) и разделы `## Solution` в `assignments/*.md`
 (sparse-checkout их не скрывает), пока я сам не попрошу «покажи решение автора». Тогда показывай через `git show`,
 сравнивай с моим кодом и обсуждай разницу. `LESSONS.md` ссылается на `final/` — запускаем файлы из `start/`.
 

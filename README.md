@@ -30,7 +30,7 @@ and the output we got, so you can check yours).
 
 ## What you need
 
-- k6 v1.x or later (the course was recorded on k6 v1.3 to v2.4)
+- k6 v2.4.0 (exception: `reusable-framework/` is pinned to k6 1.8.2)
 - Docker and Docker Compose (for the apps and the observability stack)
 - Node.js 20+ (for the framework)
 - kind, kubectl and Helm (only for Section 22)
